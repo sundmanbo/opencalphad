@@ -104,6 +104,7 @@ copy Docs\Userguide\ochelp7.html "%OCHOME%"
 copy Docs\Userguide\ochelp7.css "%OCHOME%"
 copy Docs\Userguide\ochelp7.pdf "%OCHOME%"
 copy Docs\Userguide\ochelp7*.png "%OCHOME%"
+copy Docs\Userguide\*.jpg "%OCHOME%"
 copy Docs\changes.txt "%OCHOME%"
 
 REM *******************************************

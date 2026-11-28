@@ -56,27 +56,51 @@
 !\addtotable subroutine list_all_components
 !\begin{verbatim}
  subroutine list_all_components(unit,ceq)
-! lists the components for an equilibrium
+! lists the components for an equilibrium: symbol, stoichiometry in
+! elements, mass and reference state.  Used by LIST ELEMENTS and after
+! AMEND COMPONENTS.  Claude 2026-11-27: rewritten, moles, mass% and
+! chemical potentials (always zero here) removed, stoichiometry added.
+! A reference T of "*" means the current temperature.
    implicit none
    integer unit
    TYPE(gtp_equilibrium_data), pointer :: ceq
 !\end{verbatim}
-   integer jl,loksp
-   character symbol*24
-   double precision moles,masspercent,chempot
-   moles=zero
-   masspercent=zero
-   chempot=zero
-   write(unit,10)
-10  format('List of components'/ &
-        'No Symbol',19X,'Moles',6x,'Mass %',5x,'Chem pot',3x,'Ref. state')
+   integer jl,j1,loksp,ip
+   character stoich*40,num*12,tref*12
+   double precision st
+   write(unit,10)noofel
+10 format(/'List of ',i3,' components'/ &
+        ' No Symbol       Stoichiometry           Mass  Reference state',&
+        '     T (K)')
    loop1: do jl=1,noofel
       loksp=ceq%complist(jl)%splink
-      symbol=splista(loksp)%symbol
-      write(unit,100)jl,symbol,moles,masspercent,chempot,&
-           ceq%complist(jl)%refstate
+! the stoichiometry, like CL1NA1, vacancies ignored
+      stoich=' '
+      ip=1
+      do j1=1,splista(loksp)%noofel
+         if(ellista(splista(loksp)%ellinks(j1))%alphaindex.le.0) cycle
+         st=splista(loksp)%stoichiometry(j1)
+         if(abs(st-nint(st)).lt.1.0D-6) then
+            write(num,'(i6)')nint(st)
+         else
+            write(num,'(F12.4)')st
+         endif
+         stoich(ip:)=trim(ellista(splista(loksp)%ellinks(j1))%symbol)//&
+              adjustl(num)
+         ip=len_trim(stoich)+1
+      enddo
+! the temperature of the reference state if it is a phase
+      if(ceq%complist(jl)%phlink.le.0) then
+         tref=' '
+      elseif(ceq%complist(jl)%tpref(1).lt.zero) then
+         tref='         *'
+      else
+         write(tref,'(F10.2)')ceq%complist(jl)%tpref(1)
+      endif
+      write(unit,100)jl,splista(loksp)%symbol,stoich,&
+           ceq%complist(jl)%mass,ceq%complist(jl)%refstate,tref
    enddo loop1
-100 format(i2,1x,A,3(1PE11.3),1X,A)
+100 format(i3,1x,A12,1x,A20,F8.3,2x,A16,A10)
 1000 continue
    return
  end subroutine list_all_components
@@ -1661,7 +1685,10 @@
             text2=splista(iph)%mqmqa1
             ipos=index(text2,':')
             if(ipos.gt.0) text2(ipos:)=' '
-            text=splista(iph)%symbol(1:noq+1)//'      '//trim(text2)
+! Claude 2026.11.28: no -Q on the SPECIES line, as in Nathalie's TDB files
+! (the -Q is kept in CONSTITUENT and PARAMETER)
+            if(noq.le.0) noq=len_trim(splista(iph)%symbol)+1
+            text=splista(iph)%symbol(1:noq-1)//'      '//trim(text2)
 !            write(*,*)'3C quad: ',trim(text)
          else
             if(jpass.eq.2) cycle sploop

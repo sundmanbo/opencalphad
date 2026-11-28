@@ -37,7 +37,7 @@ MODULE GENERAL_THERMODYNAMIC_PACKAGE
   use ocparam
 !
 !! overall OC version number
-  character (len=8), parameter :: version='  7.004 '
+  character (len=8), parameter :: version='  7.005 '
 !
 !
 ! data structure for non-encrypted TP functions
@@ -81,6 +81,8 @@ CONTAINS
 !include "gtp3EY.F90"
 #include "gtp3EX.F90"
 #include "gtp3EY.F90"
+! Claude 2026.11.28: reading PyCalphad XML files
+#include "gtp3EP.F90"
 
 ! 7-8: state variable functions, interactive things
 !include "gtp3F.F90"

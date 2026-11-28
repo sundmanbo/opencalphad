@@ -38,7 +38,7 @@
 ! loop_all_ternaries   used by new_ternary_asym for each varkappa
 ! addcat               used by new_ternary
 ! addquad              check if quad already included
-! calcasymvar          calculates vk_ij, x_ij and y_i/k (and derivatives?)
+! calcasymvar          calculates vk_ij, w_ij and y_i/k (and derivatives?)
 !                      and allocates ivk_ij etc from quads
 ! init_symmetric_varkappa
 ! varkappa1            set values of vk_ij, xi_ij and y_k from quadfractions
@@ -58,7 +58,7 @@
 ! mqmqa_asymsets2      asymmetric constituents of a binary, several anions
 ! list_mqmqa_var2      lists quad, pair and binary fractions, several anions
 ! mqmqa_quad_of_species  constituent index of a quad species
-! list_quads_as_species  LIST QUADS AS_SPECIES or SHORT, x_ABxy and quad name
+! list_quads_as_species  LIST QUADS AS_SPECIES or SHORT, w_ABxy and quad name
 ! list_mqmqa_quad_details  quads with stoichiometry and bonds
 ! list_compvar         lists composition variables
 ! quad2cat             extract cation indices (one or two) from a quad
@@ -760,7 +760,7 @@
 !      write(*,202)'3X dy2/dpi:',s1,(dyy2(s1,s2),s2=1,ncon)
 !   enddo
 ! same as above
-!   write(*,200)'3X x_A/B  :',(pair(s1),s1=1,noofpair)
+!   write(*,200)'3X w_A/B  :',(pair(s1),s1=1,noofpair)
 !   write(*,200)'3X ceqf1  :',(ceqf1(s1),s1=1,nspin(1))
 !   write(*,200)'3X ceqf2  :',(ceqf2(s1),s1=1,nspin(2))
 !   write(*,*)'3X now the entropy: >>>>>>>>>>>>>'
@@ -1271,7 +1271,7 @@
 ! Claude 2026.11.06: MQMQA configurational entropy for any number of
 ! cations and anions, used when there are 2 or more anions.  The old
 ! routine config_entropy_mqmqa1 is kept unchanged for a single anion.
-! The model is FactSage SUBQ as in Thermochimica
+! The model is FactSage SUBQ as in Thermochimica   ... using x_
 ! (CompExcessGibbsEnergySUBG.f90).  For each quad q = AB/XY the
 ! contribution to G/RT per mole of quads, mu_q, is
 !   sum_s (1/Z^s_q) ln X_s                          s = A,B,X,Y sites
@@ -1287,6 +1287,54 @@
 ! the fractions X_q are y_q, not y_q/sum(y), i.e. S*ln(S), S=sum_q y_q,
 ! is added to G (zero at S=1, adds 1 to dG/dy and 1/S to d2G/dy2).
 ! Values are G/RT for one formula unit stored as in config_entropy_mqmqa1.
+!
+! Claude 2026.11.28: GENERAL EXPLANATION (added on Bo's request)
+! Called from calcg_internal (gtp3X) instead of config_entropy_mqmqa1 when
+! the MQMQA phase has 2 or more anions (mqmqa_data%nan>=2), when there are
+! more than 99 quads (the old routine has fixed array sizes) or when the
+! logical mqmqa_entropy2 is set (for testing).
+! Arguments: phvar is the phase_varres record of the composition set, the
+! quad fractions are in phvar%yfr.  moded=0 only G, 1 also first
+! derivatives, 2 also second derivatives.  tval is T, used for G.T.
+! The result is ADDED to phvar%gval, %dgval and %d2gval (G/RT per formula
+! unit).  In listings a quad AB/XY is written x_ABxy (cations uppercase,
+! anions lowercase), here capital X, Y are used for the anions.
+!
+! The idea: all fractions in the SUBQ entropy (site fractions, pair
+! fractions, equivalent fractions ...) are a ratio of two sums which are
+! LINEAR in the quad fractions.  So every logarithm in the entropy can be
+! written as a sum of ln(L_k) where each L_k = sum_q a(k,q)*y_q.
+! This routine therefore works in 3 steps:
+!  1. Set up two constant matrices (they depend only on the quads):
+!     aa(k,q): coefficient of quad q in the linear sum L_k
+!     cc(q,k): how many times ln(L_k) appears in mu_q (can be negative)
+!     The sums L_k are grouped in blocks, the index kNc, kNct etc. below is
+!     the position before each block:
+!       kNc+i   N_i, amount of cation sites i       kNct  sum of all N_i
+!       kNa+x   N_x, amount of anion sites x        kNat  sum of all N_x
+!       kS+p    n*_p, zeta weighted pair amount     kSt   sum of all n*_p
+!       kSi+i   sum of n*_ik over anions k for cation i
+!       kSx+x   sum of n*_kx over cations k for anion x
+!       kP+p    n_p, pair amount                   kPt   sum of all n_p
+!       kYc+i   numerator of Y_i (cation equivalent fraction)
+!       kYa+x   numerator of Y_x (anion equivalent fraction)
+!       kSum    sum of all y_q (denominator of Y and of X_q)
+!       kQ+q    y_q itself (the term ln(X_q))
+!     Example: the site fraction X_i = N_i/sum(N) gives ln X_i =
+!     ln(L_kNc+i) - ln(L_kNct), i.e. cc(q,kNc+i)=+1/Z and cc(q,kNct)=-1/Z.
+!     The pair index p of a cation i and an anion x is pidx(i,x).
+!  2. Calculate all L_k=sum a(k,q)*y_q and ln(L_k), then
+!     mu_q = sum_k cc(q,k)*ln(L_k) - ln(W_q),   G = sum_q y_q*mu_q.
+!     G is homogeneous of degree 1 in y, therefore dG/dy_q = mu_q and the
+!     second derivatives are simply sum_k cc(q,k)*aa(k,r)/L_k.
+!     The S*ln(S) term (S=sum y_q) is added as in config_entropy_mqmqa1.
+!  3. Store the site fractions (yy1, yy2), equivalent fractions (ceqf1,
+!     ceqf2) and pair fractions (pair) with derivatives in phvar%mqmqaf,
+!     they are needed by the excess routine mqmqa_excess2 and listings.
+! With 1 anion this routine gives the same result as config_entropy_mqmqa1
+! (tested 2026.11.06), it is then used only for more than 99 quads.
+! Note that all matrices are set up at each call, they could be saved
+! between calls as they depend only on the quads.
    implicit none
    type(gtp_phase_varres), pointer :: phvar
    integer moded,lokph
@@ -1324,7 +1372,10 @@
    allocate(aa(nterms,ncon),cc(ncon,nterms),ll(nterms),lnl(nterms))
    allocate(cw(ncon),mu(ncon),h2(ncon,ncon),pidx(nc,na))
    aa=zero; cc=zero; cw=zero
-! pair index of cation i and anion x
+! STEP 1: the matrices aa and cc
+! pair index of cation i and anion x.  A pair A/X is stored as a quad AA/XX
+! with contyp(5,q)>0 equal to the pair number, contyp(11) is the cation and
+! -contyp(12) the anion (anions are negative in contyp)
    pidx=0
    do q=1,ncon
       p=mqmqa_data%contyp(5,q)
@@ -1363,6 +1414,9 @@
          write(*,*)'3XQ entropy2: quad without cation or anion',q
          gx%bmperr=4399; goto 1000
       endif
+! cw(q) is W_q: 1 for A2/X2, 2 for AB/X2 or A2/XY, 4 for AB/XY. If a
+! sublattice has a single constituent it is put in both positions so the
+! loops below always go over 2 cation and 2 anion positions
       cw(q)=one
       if(ncq.eq.1) then
          cat(2)=cat(1); zc(2)=zc(1)
@@ -1375,6 +1429,8 @@
          cw(q)=2.0D0*cw(q)
       endif
 ! site amounts, both sites of each sublattice (same species twice if alone)
+! a quad contributes 1/Z to the amount of each of its 4 sites, the entropy
+! term is (1/Z) ln(N_i/sum N) giving +1/Z for N_i and -1/Z for sum N
       do s=1,2
          i=cat(s)
          aa(kNc+i,q)=aa(kNc+i,q)+one/zc(s)
@@ -1394,6 +1450,8 @@
          cc(q,kSum)=cc(q,kSum)-one
       enddo
 ! the pairs in the quad, each of the 4 combinations of the sites
+! the pair amounts n_ik give the -0.75*ln(X_ik) in the last SUBQ term and
+! the zeta weighted n*_ik give the term ln(X*_ik/(F_i F_k)), F_i=sum_k X*_ik
       do ii=1,2
          do jj=1,2
             i=cat(ii); x=an(jj)
@@ -1426,7 +1484,8 @@
       cc(q,kSum)=cc(q,kSum)-one
    enddo quads
 !------------------------------------------------------------
-! the sums, their logarithms and mu_q
+! STEP 2: the sums, their logarithms and mu_q
+! lmin avoids ln(0) for a sum which is zero (a species with zero fraction)
    do k=1,nterms
       ss=zero
       do q=1,ncon
@@ -1456,6 +1515,9 @@
       enddo
    endif
    if(moded.gt.1) then
+! second derivatives: d mu_q/dy_r = sum_k cc(q,k)*aa(k,r)/L_k. This is
+! symmetric in theory, the average of h2(q,r) and h2(r,q) removes rounding
+! errors.  1/S comes from the S*ln(S) term
       h2=zero
       do q=1,ncon
          do k=1,nterms
@@ -1473,8 +1535,12 @@
       enddo
    endif
 !------------------------------------------------------------
-! fractions needed by excess parameters and listings, as config_entropy_mqmqa1
+! STEP 3: fractions needed by excess parameters and listings, as
+! config_entropy_mqmqa1.
 ! yy1, yy2 site fractions, ceqf1, ceqf2 equivalent fractions, pair fractions
+! They are ratios of the sums L_k, the derivative of a ratio u/v with
+! respect to y_q is (a(u,q)-(u/v)*a(v,q))/v.  The second derivatives d2yy1,
+! d2yy2 are set to zero and not calculated.
    if(.not.allocated(phvar%mqmqaf%yy1)) then
       phvar%mqmqaf%nquad=ncon; phvar%mqmqaf%npair=np
       phvar%mqmqaf%ns1=nc; phvar%mqmqaf%ns2=na
@@ -2180,7 +2246,7 @@
  subroutine list_mqmqa_asym2(what)
 ! Claude 2026.11.07: LIST PHASE ... QUADS and TERNARY_ASYM for an MQMQA phase.
 ! The quads are listed with letters, cations A, B, C ..., anions x, y, z ...
-! and the quad AB/XY is x_ABxy.  The chemical groups, the exceptions and the
+! and the quad AB/XY is w_ABxy.  The chemical groups, the exceptions and the
 ! asymmetry of each cation ternary (for each anion) and each anion ternary
 ! are listed with the cation and anion names.  The asymmetries are those
 ! used by mqmqa_excess2 (via mqmqa_asymsets2), for one anion from tersys.
@@ -2188,7 +2254,7 @@
    implicit none
    integer what
 !\end{verbatim}
-   integer nc,na,lokph,ncon,q,i,j,k,ix,e,ip,g,ng,nter,nasym,mm
+   integer nc,na,lokph,ncon,q,i,j,k,ix,e,ip,g,ng,nter,nasym,mm,kter
    integer w(3)
    character text*256
    character(len=24), allocatable :: cn(:),an(:)
@@ -2233,7 +2299,7 @@
    write(kou,110)trim(phlista(lokph)%name),nc,na,ncon
 110 format(/'3XQ MQMQA phase ',a,' with',i3,' cations,',i3,' anions and',&
         i4,' quads'/'Cations are denoted A, B, C ..., anions x, y, z ...',&
-        ' and the quad AB/XY is x_ABxy')
+        ' and the quad AB/XY is w_ABxy')
 ! the cations and anions with their letters
    text='Cations:'; ip=11
    do i=1,nc
@@ -2436,6 +2502,34 @@
    text(max(len_trim(text)+3,24):)=res
    write(kou,'(a)')trim(text)
    end subroutine oneline
+!
+   subroutine boneline(tname,nm,kind,i,j,k,kter)
+! modified to include ternary number .... not needed AMEND PH ... ASYM lists
+! one line for the ternary i-j-k using w(1..3), nm are the names, kind is
+! cation or anion
+   character(len=*) tname,nm(*),kind
+   integer i,j,k,kter
+   character res*64
+   if(all(w.eq.0)) then
+      res='Kohler'
+   else
+      nasym=nasym+1
+      res='asymmetric, not Toop'
+! Toop t: in t-o1 the third o2 is with o1, in t-o2 o1 is with o2
+! and in o1-o2 t is symmetric
+      if(w(1).eq.0 .and. w(2).eq.i .and. w(3).eq.j) then
+         res='Toop, '//trim(nm(k))//' is the asymmetric '//kind
+      elseif(w(2).eq.0 .and. w(1).eq.i .and. w(3).eq.k) then
+         res='Toop, '//trim(nm(j))//' is the asymmetric '//kind
+      elseif(w(3).eq.0 .and. w(1).eq.j .and. w(2).eq.k) then
+         res='Toop, '//trim(nm(i))//' is the asymmetric '//kind
+      endif
+   endif
+   text='  '//tname
+   text(max(len_trim(text)+3,24):)=res
+   write(kou,'(i2,a)')kter,trim(text)
+   end subroutine boneline
+!
  end subroutine list_mqmqa_asym2
 
 !/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!\!/!
@@ -2444,8 +2538,8 @@
 !\begin{verbatim}
  subroutine list_mqmqa_var2(phres)
 ! Claude 2026.11.07: LIST PHASE ... VARIABLES for an MQMQA phase with 2 or
-! more anions.  Lists the current quad fractions x_ABxy, the pair fractions
-! X_A/x, the coordination-equivalent fractions y_A and y_x and for each binary
+! more anions.  Lists the current quad fractions w_ABxy, the pair fractions
+! W_A/x, the coordination-equivalent fractions y_A and y_x and for each binary
 ! the varkappa (G type) and xi (Q type) sums used by mqmqa_excess2, first
 ! as a table with values and then as expressions of the quad fractions.
 ! Letters as in list_mqmqa_asym2.
@@ -2481,7 +2575,7 @@
    allocate(wq(ncon),wx(ncon),in1(ncon),in2(ncon),ind(ncon),qn(ncon))
    do q=1,ncon
       call mqmqa_quad_cat_an(q,qc(1,q),qc(2,q),qa(1,q),qa(2,q))
-      qn(q)='x_'//catlet(qc(1,q):qc(1,q))//catlet(qc(2,q):qc(2,q))//&
+      qn(q)='w_'//catlet(qc(1,q):qc(1,q))//catlet(qc(2,q):qc(2,q))//&
            anlet(qa(1,q):qa(1,q))//anlet(qa(2,q):qa(2,q))
    enddo
    write(kou,100)trim(phlista(lokph)%name),nc,na,ncon
@@ -2493,7 +2587,7 @@
    do q=1,ncon
       write(text(ip:),110)catlet(qc(1,q):qc(1,q))//catlet(qc(2,q):qc(2,q))//&
            anlet(qa(1,q):qa(1,q))//anlet(qa(2,q):qa(2,q)),phres%yfr(q)
-110   format('x_',a4,'=',1pe12.5)
+110   format('w_',a4,'=',1pe12.5)
       ip=ip+22
       if(ip.gt.60 .or. q.eq.ncon) then
          write(kou,'(a)')trim(text)
@@ -2510,9 +2604,9 @@
       enddo
    enddo
    write(kou,120)
-120 format(/'FNN pair fractions X_A/x (each cation-anion corner of a quad',&
+120 format(/'FNN pair fractions W_A/x (each cation-anion corner of a quad',&
         ' counts 1/4)'/'and the coordination-equivalent fractions',&
-        ' y_A and y_x (sums of X_A/x)')
+        ' y_A and y_x (sums of W_A/x)')
    text=' '
    do ix=1,na
       text(12+13*(ix-1):)=anlet(ix:ix)
@@ -2557,10 +2651,10 @@
         '  In AB/x the'/'quads with anion x count 1 and those with x and',&
         ' another anion 0.5.'/'vk_AB/x sums the quads with only S1',&
         ' cations, vk_BA/x only S2'/'and D only S1 or S2.'/&
-        'xi_AB/x and xi_BA/x are sums of the FNN pair fractions X_A/x,',&
+        'xi_AB/x and xi_BA/x are sums of the FNN pair fractions W_A/x,',&
         ' as quads'/&
-        'X_A/x = x_AAxx + 0.5*(x_ABxx + x_AAxy) + 0.25*x_ABxy, with one',&
-        ' anion'/'X_A/x = x_AA + 0.5*sum_B x_AB.')
+        'W_A/x = w_AAxx + 0.5*(w_ABxx + w_AAxy) + 0.25*w_ABxy, with one',&
+        ' anion'/'W_A/x = w_AA + 0.5*sum_B w_AB.')
    do ix=1,na
       do ia=1,nc-1
          do ib=ia+1,nc
@@ -2735,7 +2829,7 @@
    end subroutine quadsum
 !------------------------------------------------------------------
    subroutine pairsum(sx,catbin,ja,jx)
-! add " = " and the sum of the pair fractions X_A/x of the constituents in sx
+! add " = " and the sum of the pair fractions W_A/x of the constituents in sx
 ! as a sum of quad fractions, each corner i/k of a quad with i and k
 ! in the binary counts 1/4, i.e. weights 1, 0.5 or 0.25
    logical sx(*),catbin
@@ -2833,7 +2927,7 @@
 !\begin{verbatim}
  subroutine list_quads_as_species(lut,short)
 ! Claude 2026.11.07: LIST QUADS AS_SPECIES, one line for each quad with its
-! identifier x_ABxy and species name, e.g. "x_AAxx  K/CL-Q".  Cations are
+! identifier w_ABxy and species name, e.g. "w_AAxx  K/CL-Q".  Cations are
 ! upper case letters A, B, ... and anions lower case x, y, ... in the order
 ! of the sublattice constituents.  For one or several anions.
 ! LIST QUADS SHORT (short=.TRUE.): 3 quads on each line with their index.
@@ -2880,7 +2974,7 @@
          write(text(ip:),120)q,catlet(cc(1):cc(1))//catlet(cc(2):cc(2))//&
               anlet(aa(1):aa(1))//anlet(aa(2):aa(2)),&
               splista(phlista(lokph)%constitlist(q))%symbol(1:14)
-120      format(i3,1x,'x_',a4,1x,a14)
+120      format(i3,1x,'w_',a4,1x,a14)
          ip=ip+26
          if(ip.gt.70) then
             write(lut,'(a)')trim(text)
@@ -2890,7 +2984,7 @@
          write(lut,110)catlet(cc(1):cc(1))//catlet(cc(2):cc(2))//&
               anlet(aa(1):aa(1))//anlet(aa(2):aa(2)),&
               trim(splista(phlista(lokph)%constitlist(q))%symbol)
-110      format('x_',a4,2x,a)
+110      format('w_',a4,2x,a)
       endif
    enddo
    if(short .and. ip.gt.1) write(lut,'(a)')trim(text)
@@ -3619,8 +3713,9 @@
 ! y_ik, \xi or \varkappa which depend on quads
 ! we have to sort out how this affects the derivatives
 ! dy_ik are factors for y_ik relative to quads, can be 1 or less
-! dxi_ij and dx_ji and  dvk_ij and dvk_ji are 1 or less
-! All dy_ik, dxi_ij etc MUST BE MULTIPLIED WITH THE ACTUAL x_ij fractions!!!
+! dxi_ij and dxi_ji and  dvk_ij and dvk_ji are 1 or less
+! All dy_ik, dxi_ij etc MUST BE MULTIPLIED WITH THE ACTUAL w_ij fractions!!!
+! where w_ij are the independet qudruplet fractions
 ! A parameter L multiplied with vk_ij(ij) has several contributions to the
 ! derivatives dL(zz) = L * dvk_ij(ij,zz),zz=1,nquad
    integer zkij,nvkappa,nexrec,nooftps
@@ -3725,7 +3820,7 @@
 !
 ! there is a single set of sites, save constituent first index
 ! We may come back here for another interaction with same endmember
-! Set ylinks to be indices of the OC fractions x_11, x_12, ... x_nn
+! Set ylinks to be indices of the OC fractions w_11, w_12, ... w_nn
 !      write(*,88)intlev,associated(intrec%propointer),intrec%fraclink
 ! save name of interacting constituent even if no property
       nfr=nfr+1
@@ -3758,7 +3853,7 @@
          endif
 ! divide all parameter values with rtg!!
          tpfun=tpfun/rtg
-! calculate all d(varkappa_ij)/dx_kl  ???
+! calculate all d(varkappa_ij)/dw_kl  ???
          nvkappa=size(mqf%compvar)
 ! there can be several property record for the same set of constituents
          proprecno=proprecno+1
@@ -3877,7 +3972,7 @@
 ! Claude 2026.10.12: debug output for each parameter calculated, the
 ! values of composition variables and parameter, see also format 1210
                write(*,1211)mqf%xquad(xq),vk_ij,vk_ji,py3
-1211           format('3XQ   x_quad=',1pe14.6,', vk_ij=',1pe14.6,&
+1211           format('3XQ   w_quad=',1pe14.6,', vk_ij=',1pe14.6,&
                     ', vk_ji=',1pe14.6,', ternary factor=',1pe14.6)
                write(*,1212)rtg*tpfun(1),compprod,rtg*compprod*tpfun(1),&
                     rtg*vals(1)
@@ -4079,12 +4174,12 @@
             endif secder
 ! This ends the calculation of a BINARY parameter and its derivatives
 !
-! For the minimizer one has to calculate the derivatives wrt all quads, x_ij
+! For the minimizer one has to calculate the derivatives wrt all quads, w_ij
 ! In OC I developed a very nice data structure to handle derivatives as each
 ! excess parameter in the structure added just one more fraction variable.
 !
 ! In the MQMQA model there can be a large number of composition variables
-! involved for each parameter.  A binary is x_ij*vk_ij*vk_ji (x_ij is the quad)
+! involved for each parameter.  A binary is w_ij*vk_ij*vk_ji (x_ij is the quad)
 ! where vk_ij and vk_ji can be dependent on almost all quad fractions due
 ! to asymmetries or other model features.  
 ! I got totally lost in this mess and I now try to be very careful handling
@@ -4208,14 +4303,14 @@
 ! to all quad fractions.  Many of them will be zero
 !\end{verbatim}
 !
-! The independent variables ar x_ij
-! A parameter is multiplied with 3 factors: x_ij * vk_ij**p * vk_ji**q
+! The independent variables ar w_ij
+! A parameter is multiplied with 3 factors: w_ij * vk_ij**p * vk_ji**q
 ! where vk_ij and vk_ji are:
 !
-!          \sum_kl ivk_kl * x_kl
+!          \sum_kl ivk_kl * w_kl
 ! vk_ij = ------------------------
 !                denom
-!          \sum_kl jvk_kl * x_kl
+!          \sum_kl jvk_kl * w_kl
 ! vk_ji = ------------------------
 !                denom
 !
@@ -4223,7 +4318,7 @@
 !
 ! and p and q are integers which can be 0 or positive
 !
-! the values of x_ij are xquad(1..n),  n is the number of independent fractions
+! the values of w_ij are xquad(1..n),  n is the number of independent fractions
 !
 ! In the mqf%box(1..m) where m=n*(n-1)/2        3*2/2 =3, 4*3/2=6
 !
@@ -4403,7 +4498,7 @@
       write(*,*)'3XQ line 2691, division by zero, check source code!!!'
       sumk=1.0d0
    endif
-! d(vk_ij)/dx_q = (n_ij(q) - vk_ij*n_den(q))/sumk where n_ij(q) is how often
+! d(vk_ij)/dw_q = (n_ij(q) - vk_ij*n_den(q))/sumk where n_ij(q) is how often
 ! x_q is in ivk_ij and n_den(q) how often it is in ivk_ij+jvk_ji+kvk_ijk
 ! Accumulate with += so a quad occurring several times is handled correctly
    do kk=1,size(bfix%ivk_ij)
@@ -4685,7 +4780,7 @@
    logical verbose
 ! Only the composition factor is calculated here, the TPFUN value of the
 ! parameter and its T derivative are multiplied in new_mqmqa_excess
-! cxq is the index of the compvar record with vk_ij, vk_ji and xi_ij, x_ji
+! cxq is the index of the compvar record with vk_ij, vk_ji and xi_ij, xi_ji
 ! py3 is the product of fractions for the parameter
 ! dpy3dyi is derivatives of fractions to be multiplied with the parameter
 ! tfa, tfb, tfd and tfz are used to calculate 2nd derivatives, see above
@@ -5447,7 +5542,7 @@
 
 ! Set xi_ij coefficients for a symmetric system xi_ij = y_i/k; xi_ji = y_j/k
 !
-!   write(*,*)'3XQ line 3939 initiate symmetric x_ij and x_ji'
+!   write(*,*)'3XQ line 3939 initiate symmetric w_ij and w_ji'
    do ix=1,size(mqf%compvar)
       do jx=1,mqmqa_data%nquad
          mqbinary(ix)%dxi_ij(jx)=mqmqa_data%dy_ik(mqbinary(ix)%cat1,jx)
@@ -5502,7 +5597,7 @@
 5  format('3XQ In pairfracts ncat=',i2,' and nan=',i2,' and nquad=',i3)
 !
 ! For Kohler model:
-! y_ik(i)  is 0.5*x_ii + 0.5\sum_j 0.5* x_ij
+! y_ik(i)  is 0.5*w_ii + 0.5\sum_j 0.5* w_ij
 ! When asymmetric the y_i/k can have mode terms, adding a second y_\nu/k
 ! Following Max paper eq.11 (if 2 or more anions eq.20 should be used)
 !
@@ -5562,7 +5657,7 @@
 12       format('dy_ik(',i1,',*): ',20F4.1)
       enddo
    endif
-! now fix the xi_ij expressions as functions of x_ij assuming Kohler
+! now fix the xi_ij expressions as functions of w_ij assuming Kohler
 !   write(*,*)'3XQ line 3858 initiating xi_ij variables.',&
 !        size(mqf%compvar),size(mqf%y_ik)
 !
@@ -5761,7 +5856,7 @@
    integer cat1,cat2
 ! mixed update
 ! If a binary i-j is part of 2 or more asymmetric ternaries i-j-\nu, i-j-\gamma
-! the quad fraction x_\nu\gamma should be added to kvk_ijk (the denomonator)
+! the quad fraction w_\nu\gamma should be added to kvk_ijk (the denomonator)
 ! of kvk_ijk
 ! debug output
    integer nn
@@ -5855,7 +5950,7 @@
 ! has any asymmetries by looping all ternaries in tersys to check
 ! Any ternary with an asymmetry can modify the expressions for 
 ! the box%ivk_ij and box%jvk_ji and their denominator %kvk_ijk
-! The %ivk_ij, %jvk_ji and %kvk_ijk arrays are sums of x_ij fraction variables
+! The %ivk_ij, %jvk_ji and %kvk_ijk arrays are sums of w_ij fraction variables
 !
 ! Inside this routine three local allocatable arrayes keeps track of the
 ! asymmetries and at the end they are copied to the global box$ivk_ij etc
@@ -5881,8 +5976,8 @@
    ia=1
    cat1=bfix%cat1; cat2=bfix%cat2
 !
-!   write(*,3)'Symmetric','x_ij',cat1,cat2,box%dxi_ij
-!   write(*,3)'Symmetric','x_ji',cat1,cat2,box%dxi_ji
+!   write(*,3)'Symmetric','w_ij',cat1,cat2,box%dxi_ij
+!   write(*,3)'Symmetric','w_ji',cat1,cat2,box%dxi_ji
 !3  format('3XQ line 4479 ',a,' list of ',a,': ',2i3/15f5.1)
 !
 ! inititiate as symmetric, use the [ ... ] facility to store integers
@@ -6056,9 +6151,9 @@
 !
    mixed1c: do mix=1,size(this_ij)
       elk=this_ij(mix)
-! problem with testcase for vk_34/vk_43 with x_11 in ij and just x_44 in ji
+! problem with testcase for vk_34/vk_43 with w_11 in ij and just w_44 in ji
       mixed2c: do mjx=1,size(this_ji)
-! loop from 1 as first item in this_ij x_ij is default
+! loop from 1 as first item in this_ij w_ij is default
 ! BUT this may generate many duplicate ij
          elm=this_ji(mjx)
          if(elk.eq.elm) cycle mixed2c
@@ -6362,11 +6457,11 @@
 ! with a binary i-j parameter or ternary.  
 ! It is modified depending on the types of
 ! extrapolations for each ternary it is involved: Kohler or Toop.
-! initially varkappaij=x_ii and varkappaji=x_jj and sum=x_ij 
+! initially varkappaij=w_ii and varkappaji=w_jj and sum=w_ij 
 !           for the Kohler (Muggianu not implemented)
 ! and nugamma is set to zero
-! - if element i is Toop in j-i-v the x_iv is added to nugamma
-! - if element j is Toop in i-j-v the x_jv is added to nugamma
+! - if element i is Toop in j-i-v the w_iv is added to nugamma
+! - if element j is Toop in i-j-v the w_jv is added to nugamma
 ! for those involved in asymmetric ternaries the divison must include \nu\gamma
 ! At the end both varkappaij and varkappaji are divided by sum where
 !                                   sum = sum+varkappaij+varkappaji+\nu\gamma
@@ -6381,7 +6476,7 @@
 !   integer selectij,qz1,qz2,cloop
 ! mixed update
 ! If a binary i-j is part of 2 or more asymmetric ternaries i-j-\nu, i-j-\gamma
-! the quad fraction x_\nu\gamma should be added to kvk_ijk (the denomonator)
+! the quad fraction w_\nu\gamma should be added to kvk_ijk (the denomonator)
 ! of kvk_ijk
 ! saving multiple asymmetrical cations for a binary
    integer, dimension(:), allocatable :: savenu
@@ -6566,7 +6661,7 @@
    enddo
    box%xi_ij=sum1
    box%xi_ji=sum2
-! Hm, x_ij and x_ji are almost constants as they represent amount of cations
+! Hm, w_ij and w_ji are almost constants as they represent amount of cations
 !   write(*,55)box%xi_ij,box%xi_ji,(mqf%xquad(di),di=1,mqmqa_data%nquad)
 55 format('3XQ line 4422 xi_ij:',2f7.4,10f7.4)
 !
@@ -6773,7 +6868,7 @@
 !   write(*,10)length,trim(line)
 !
 !...extract from line sequences of 3 constituents followed by an asymmetry code
-! the names of the "real" x_ii constituents are in mqf%names_y_ik !!!
+! the names of the "real" w_ii constituents are in mqf%names_y_ik !!!
 !   write(*,88)(trim(mqf%names_y_ik(jj)),jj=1,size(mqf%names_y_ik))
    ip=1
    extractasym: do while(ip.lt.length)
@@ -7786,7 +7881,8 @@
    kk=1
 ! I may have to resort to list the phase constituents ...........
    loop1: do iv1=1,size(mqmqa_data%names_y_ik)
-      write(*,20)iv1,mqmqa_data%names_y_ik(iv1),'x_'//char(i0+iv1)//char(i0+iv1),&
+      write(*,20)iv1,mqmqa_data%names_y_ik(iv1),&
+           'w_'//char(i0+iv1)//char(i0+iv1),&
            mqmqa_data%spqx_y_ik(iv1),mqmqa_data%spix_y_ik(iv1)
 20    format(i3,2x,a,a,2i16)
    enddo loop1
@@ -8074,11 +8170,11 @@
          'The MQMQA model for salts has 2 sublattices but describes its ',&
          'composition using ',/&
        'a single set of sites with quadruplet fractions with a single anion.',/&
-         'The quadruplets are denoted x_ij here and their sum is unity and ',&
+         'The quadruplets are denoted w_ij here and their sum is unity and ',&
          'they provide ',/&
          'the correct mass balance. The subscript _ij denotes two cations ',&
          'and the indexing',/&
-         'is normally x_(i=1..n,j=i..n) for n cations, but x_ij and x_ji ',&
+         'is normally w_(i=1..n,j=i..n) for n cations, but x_ij and x_ji ',&
          'is the same.'/&
        'For the other constitution variables the order of the index matters!',/&
          'The variables vk_ij, xi_ij and y_i/k do not fulfil ',&
@@ -8190,12 +8286,12 @@
    if(gx%bmperr.ne.0) goto 1000
 !
    write(*,11)mqmqa_data%nquad
-11 format(/'The ',i2,' x_ij fractions ordered: x_11, x_12, .. x_1n, ',&
-        'x_22, .. x2n, ... x_nn')
+11 format(/'The ',i2,' w_ij fractions ordered: w_11, w_12, .. w_1n, ',&
+        'w_22, .. w_2n, ... w_nn')
    write(*,12)(mqf%xquad(ip),ip=1,mqmqa_data%nquad)
 12 format(6f10.6)
    write(*,13)
-13 format('x_ij or x_ji is the same value which is not true for vk_ij etc..'/)
+13 format('w_ij or w_ji is the same value which is not true for vk_ij etc..'/)
 ! quadcat(k)(1:2) are the 2 cation indices (as characters) in quad k
 ! ivk_ij, ivk_ji, kvk_ijk arrays of quad indices indices
 !   vkloop: do nv=1,size(mqf%compvar)
@@ -8215,7 +8311,7 @@
    write(*,8778)
 8778 format('3XQ All other constituent variables are functions of these ',&
           'quadruplets.',/&
-          'IMPORTANT: x_ij=x_ji, the order of indices for x_ij is irrelevant.'/)
+          'IMPORTANT: w_ij=w_ji, the order of indices for w_ij is irrelevant.'/)
 
 !   write(*,101)mqmqa_data%ncat*(mqmqa_data%ncat-1)/2,size(mqf%compvar)
    write(*,101)size(mqf%compvar)
@@ -8226,16 +8322,13 @@
 ! _ij
       box=>mqf%compvar(nv)
       bfix=>mqbinary(nv)
-!      write(*,103)nv,size(box%ivk_ij),size(box%jvk_ji),&
-!           size(box%all_ijk),size(box%kvk_ijk)
-!103   format('Varkappa record: ',i3,', function of quads: ',4i4)
       write(*,103)nv
 103   format('Varkappa variable: ',i3,', summing quads: ')
-      line1='x_'//quadcat(bfix%ivk_ij(1))
+      line1='w_'//quadcat(bfix%ivk_ij(1))
       ip=len_trim(line1)+1
       k=2
       do while(k.le.size(bfix%ivk_ij))
-         line1(ip:)='+x_'//quadcat(bfix%ivk_ij(k))
+         line1(ip:)='+w_'//quadcat(bfix%ivk_ij(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8246,11 +8339,11 @@
            ' = '//vk_val//' ('//trim(line1)//')/denom'
 ! _ji
 105   format(a)
-      line2='x_'//quadcat(bfix%jvk_ji(1))
+      line2='w_'//quadcat(bfix%jvk_ji(1))
       ip=len_trim(line2)+1
       k=2
       do while(k.le.size(bfix%jvk_ji))
-         line2(ip:)='+x_'//quadcat(bfix%jvk_ji(k))
+         line2(ip:)='+w_'//quadcat(bfix%jvk_ji(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8263,7 +8356,7 @@
       ip=len_trim(qline)+1
       k=2
       do while(k.le.size(bfix%kvk_ijk))
-         qline(ip:)='+x_'//quadcat(bfix%kvk_ijk(k))
+         qline(ip:)='+w_'//quadcat(bfix%kvk_ijk(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8273,21 +8366,21 @@
 !
 !=====================================================================
 ! Now list expression and value of for y_ik
-! We have x_11, x_12, .... x_1n, x_22, x_23, ... x_2n, x_33, ... x_nn
-!  y_i/k = 0.5 * x_ii + 0.5 * x_ij  
-! y_1/k = x_11 + 0.5x_12 + 0.5*x_13 + ... + 0.5*x_15 + ... + 0*x_22 + ...
+! We have w_11, w_12, .... w_1n, w_22, w_23, ... w_2n, w_33, ... w_nn
+!  y_i/k = 0.5 * w_ii + 0.5 * w_ij  
+! y_1/k = w_11 + 0.5w_12 + 0.5*w_13 + ... + 0.5*w_15 + ... + 0*w_22 + ...
 ! y_5/k = 
 !
-! x_11, x_12, x_13 / x_12, x_22, x_23 / x_13, x_23, x_33;  NOTE x_ij=x_ji
+! w_11, w_12, w_13 / w_12, w_22, w_23 / w_13, w_23, w_33;  NOTE w_ij=w_ji
 !
    write(*,109)mqmqa_data%ncat
 109 format(/'3XQ The',i3,' y_i/k constituent variables as functions of quads.',&
-         /'Remember x_ij and x_ji represent the same quadruplet fraction!')
+         /'Remember w_ij and w_ji represent the same quadruplet fraction!')
    xijheader='y_i/k:  value       '
    ip=18
    header1: do nv=1,mqmqa_data%ncat
       header2: do nv2=nv,mqmqa_data%ncat
-         xijheader(ip:ip+4)='x_'//char(i0+nv)//char(i0+nv2)
+         xijheader(ip:ip+4)='w_'//char(i0+nv)//char(i0+nv2)
          ip=ip+5
       enddo header2
    enddo header1
@@ -8331,18 +8424,11 @@
          'the ternary i-j-\nu then y_\nu/k is added to xi_ij/k.'/&
          'REMEMBER xi_ij and xi_ji are NOT THE SAME !!!',/&
          'Below the xi_ij, xi_ji are expressed as sums of the symmetric ',&
-         'x_ij fractions.')
+         'w_ij fractions.')
 !         'It is important to remember that xi_ij IS NOT EQUAL to xi_ji! ')
 !
 ! Set xi_ij coefficients for a symmetric system xi_ij = y_i/k; xi_ji = y_j/k
 ! Cannot be made here as values are already set!! moved to line 3939
-!
-!   do ix=1,size(mqf%compvar)
-!      do jx=1,mqmqa_data%nquad
-!       mqf%compvar(ix)%dxi_ij(jx)=mqmqa_data%dy_ik(mqf%compvar(ix)%cat1,jx)    
-!       mqf%compvar(ix)%dxi_ji(jx)=mqmqa_data%dy_ik(mqf%compvar(ix)%cat2,jx)    
-!      enddo
-!   enddo
 !
 ! Below is just listing
    xijheader(1:8)='xi_ij:  '
@@ -8367,7 +8453,7 @@
       line1='xi_'//char(i0+jx)//char(i0+ix)//':'
       write(line1(7:16),'(F10.6)')mqf%compvar(nv)%xi_ji
       ip=17
-! xji_ij should be the same as y_jk
+! xi_ij should be the same as y_jk   ??
       do nv2=1,mqmqa_data%nquad
          if(mqbinary(nv)%dxi_ji(nv2).eq.0.0d0) then
             line1(ip:ip+4)='   - '
@@ -8473,7 +8559,7 @@
       enddo
    enddo iniquadcat
    write(*,10)quadcat
-10 format('3XQ x_ij   : ',20(a,' '))
+10 format('3XQ w_ij   : ',20(a,' '))
    write(*,11)(i,i=1,size(quadcat))
 11 format('3XQ indices: ',20(i2,1x))
 !
@@ -8484,11 +8570,12 @@
       bfix=>mqbinary(nv)
       write(*,103)nv,size(bfix%ivk_ij),size(bfix%jvk_ji),size(bfix%kvk_ijk)
 103   format('Varkappa variable: ',i3,', sizes: ',3i3,', summing quads: ')
-      line1='x_'//quadcat(bfix%ivk_ij(1))
+!      line1='x_'//quadcat(bfix%ivk_ij(1)) this should be quadruplets
+      line1='w_'//quadcat(bfix%ivk_ij(1))
       ip=len_trim(line1)+1
       k=2
       do while(k.le.size(bfix%ivk_ij))
-         line1(ip:)='+x_'//quadcat(bfix%ivk_ij(k))
+         line1(ip:)='+w_'//quadcat(bfix%ivk_ij(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8499,11 +8586,11 @@
            ' = '//vk_val//' ('//trim(line1)//')/denom'
 ! _ji
 105   format(a)
-      line2='x_'//quadcat(bfix%jvk_ji(1))
+      line2='w_'//quadcat(bfix%jvk_ji(1))
       ip=len_trim(line2)+1
       k=2
       do while(k.le.size(bfix%jvk_ji))
-         line2(ip:)='+x_'//quadcat(bfix%jvk_ji(k))
+         line2(ip:)='+w_'//quadcat(bfix%jvk_ji(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8512,11 +8599,11 @@
            ' = '//vk_val//' ('//trim(line2)//')/denom'
 ! _denom
 ! NOTE some quad fractions may appear twice!! should be removed
-      qline=trim(line1)//'+'//trim(line2)//' +x_'//quadcat(bfix%kvk_ijk(1))
+      qline=trim(line1)//'+'//trim(line2)//' +w_'//quadcat(bfix%kvk_ijk(1))
       ip=len_trim(qline)+1
       k=2
       do while(k.le.size(bfix%kvk_ijk))
-         qline(ip:)='+x_'//quadcat(bfix%kvk_ijk(k))
+         qline(ip:)='+w_'//quadcat(bfix%kvk_ijk(k))
          k=k+1
          ip=ip+5
       enddo
@@ -8686,41 +8773,41 @@
 ! j is the Toop element in i-j-\nu
 ! i is the Toop element in i-j-\gamma
 !
-!                 \sum_a=(i,\nu) \sum_b=(i,\nu) x_ab/kk                ivk_ij
+!                 \sum_a=(i,\nu) \sum_b=(i,\nu) w_ab/kk                ivk_ij
 ! vk_ij/kk = ------------------------------------------------------- = -------
-!            \sum_a=(i,j,\nu,\gamma) \sum_b=(i,j,\nu,\gamma) x_ab/kk   denom_ij
+!            \sum_a=(i,j,\nu,\gamma) \sum_b=(i,j,\nu,\gamma) w_ab/kk   denom_ij
 !
-!                 \sum_a=(j,\gamma) \sum_b=(j,\gamma) x_ab/kk          jvk_ji
+!                 \sum_a=(j,\gamma) \sum_b=(j,\gamma) w_ab/kk          jvk_ji
 ! vk_ji/kk = ------------------------------------------------------- = ------
-!            \sum_a=(i,j,\nu,\gamma) \sum_b=(i,j,\nu,\gamma) x_ab/kk   denom_ij
+!            \sum_a=(i,j,\nu,\gamma) \sum_b=(i,j,\nu,\gamma) w_ab/kk   denom_ij
 !
-! NOTE x_ij = x_ji and occures only once in sums !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! ivk_ij = x_i,i + x_i,\nu + x_\nu,\nu
-! jvk_ji = x_j,j + x_j,\gamma + x_\gamma,\gamma
-! denom  = x_i,j + x_i,\nu+x_j,\gamma+x_\nu,\nu+x_\nu,\gamma+x_gamma,gamma
+! NOTE w_ij = w_ji and occures only once in sums !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! ivk_ij = w_i,i + w_i,\nu + w_\nu,\nu
+! jvk_ji = w_j,j + w_j,\gamma + w_\gamma,\gamma
+! denom  = w_i,j + w_i,\nu+w_j,\gamma+w_\nu,\nu+w_\nu,\gamma+x_gamma,gamma
 !
-! initiate: ivk_ij=[x_ii]; jvk_ji=[x_jj]; denom=[x_ij]
+! initiate: ivk_ij=[w_ii]; jvk_ji=[w_jj]; denom=[w_ij]
 !
 ! extradenom=[ ]
 ! binary loop vk: do i-j
 !   ternary loop: do g=1,n   ------------------   g can be \nu, \gamma or both
 !     if(g=i or g=j) cycle ternary loop
 !     if(i is Toop in i-j-g) then  ...............g is \gamma
-!       jvk_ij=[ jvk_ij , x_gg, x_jg ]
-! denom will at the end have jvk_ji and ivk_ij added.  Add only x_ig
-!       denom_ij = [ denom_ij, x_ig]
+!       jvk_ij=[ jvk_ij , w_gg, w_jg ]
+! denom will at the end have jvk_ji and ivk_ij added.  Add only w_ig
+!       denom_ij = [ denom_ij, w_ig]
 !       if(j is Toop in i-j-g) then ..............g is both \nu and \gamma
-!         ivj_ji=[ ivk_ij, x_gg, x_ig, x_jg ]
+!         ivj_ji=[ ivk_ij, w_gg, w_ig, w_jg ]
 !       endif
-! there can have been previous \gamma or \nu, add extra x_\gamma,\nu
+! there can have been previous \gamma or \nu, add extra w_\gamma,\nu
 !       do h=1,size(extradenom)
-!         denom_ij = [ denom_ij, x_gh ]
+!         denom_ij = [ denom_ij, w_gh ]
 !       enddo
 !       extradenom = [extradenom, g ]
 !-----------
 !     elseif(j is Toop in i-j-g) then ...........g is \nu
-!       ivj_ji=      [ ivk_ij, x_gg, x_jg ]
-!       denom_ij = [ denom_ij, x_gg, x_jg, x_ig ]
+!       ivj_ji=      [ ivk_ij, w_gg, w_jg ]
+!       denom_ij = [ denom_ij, w_gg, w_jg, w_ig ]
 !     endif
 !   enddo ternary loop
 ! enddo binary loop
@@ -8732,50 +8819,50 @@
 ! This is previous OC version when I had correct asymmetries, asymm=TKK
 ! The asymmetric element here is 1
 ! Varkappa index:   1, summing quads: 
-!   nomin: vk_12 =(x_11)/denom
-!   nomin: vk_21 =(x_22+x_23+x_33)/denom
-!         denom: = x_11+x_22+x_23+x_33 +x_12+x_13
+!   nomin: vk_12 =(w_11)/denom
+!   nomin: vk_21 =(w_22+w_23+w_33)/denom
+!         denom: = w_11+w_22+w_23+w_33 +w_12+w_13
 !Varkappa index:   2, summing quads: 
-!   nomin: vk_13 =(x_11)/denom
-!   nomin: vk_31 =(x_33+x_23+x_22)/denom
-!         denom: = x_11+x_33+x_23+x_22 +x_13+x_12
+!   nomin: vk_13 =(w_11)/denom
+!   nomin: vk_31 =(w_33+w_23+w_22)/denom
+!         denom: = w_11+w_33+w_23+w_22 +w_13+w_12
 !Varkappa index:   3, summing quads: <<<<<<<<<<<<<<<<< no change
-!   nomin: vk_23 =(x_22)/denom
-!   nomin: vk_32 =(x_33)/denom
-!         denom: = x_22+x_33 +x_23
+!   nomin: vk_23 =(w_22)/denom
+!   nomin: vk_32 =(w_33)/denom
+!         denom: = w_22+w_33 +w_23
 !
 !---------------------------------------------------------------
 !
 ! This is previous OC version when I had correct asymmetries, asymm=KTK
 ! The asymmetric element here is 2
 !   Varkappa index:   1, summing quads: 
-!   nomin: vk_12 =(x_11+x_13+x_33)/denom
-!   nomin: vk_21 =(x_22)/denom
-!         denom: = x_11+x_13+x_33+x_22 +x_12+x_23
+!   nomin: vk_12 =(w_11+w_13+w_33)/denom
+!   nomin: vk_21 =(w_22)/denom
+!         denom: = w_11+w_13+w_33+w_22 +w_12+w_23
 !Varkappa index:   2, summing quads:  <<<<<<<<<<<<<<<<< no change
-!   nomin: vk_13 =(x_11)/denom
-!   nomin: vk_31 =(x_33)/denom
-!         denom: = x_11+x_33 +x_13
+!   nomin: vk_13 =(w_11)/denom
+!   nomin: vk_31 =(w_33)/denom
+!         denom: = w_11+w_33 +w_13
 !Varkappa index:   3, summing quads: 
-!   nomin: vk_23 =(x_22)/denom
-!   nomin: vk_32 =(x_33+x_13+x_11)/denom
-!         denom: = x_22+x_33+x_13+x_11 +x_23+x_12
+!   nomin: vk_23 =(w_22)/denom
+!   nomin: vk_32 =(w_33+w_13+w_11)/denom
+!         denom: = w_22+w_33+w_13+w_11 +w_23+w_12
 !
 !-------------------------------------------------------------   
 !
 ! This is previous OC version when I had correct asymmetries, asymm=KKT
 !Varkappa index:   1, summing quads:  <<<<<<<<<<<<<<<<< no change
-!   nomin: vk_12 =(x_11)/denom
-!   nomin: vk_21 =(x_22)/denom
-!         denom: = x_11+x_22 +x_12
+!   nomin: vk_12 =(w_11)/denom
+!   nomin: vk_21 =(w_22)/denom
+!         denom: = w_11+w_22 +w_12
 !Varkappa index:   2, summing quads: 
-!   nomin: vk_13 =(x_11+x_12+x_22)/denom
-!   nomin: vk_31 =(x_33)/denom
-!         denom: = x_11+x_12+x_22+x_33 +x_13+x_23
+!   nomin: vk_13 =(w_11+w_12+w_22)/denom
+!   nomin: vk_31 =(w_33)/denom
+!         denom: = w_11+w_12+w_22+w_33 +w_13+w_23
 !Varkappa index:   3, summing quads: 
-!   nomin: vk_23 =(x_22+x_12+x_11)/denom
-!   nomin: vk_32 =(x_33)/denom
-!         denom: = x_22+x_12+x_11+x_33 +x_23+x_13
+!   nomin: vk_23 =(w_22+w_12+w_11)/denom
+!   nomin: vk_32 =(w_33)/denom
+!         denom: = w_22+w_12+w_11+w_33 +w_23+w_13
 !   
 !-----------------------------------------------------------
 

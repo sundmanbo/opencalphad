@@ -4621,7 +4621,11 @@
 ! Assumed Xiong magnetic, the factor 0.37 (BCC) or 0.25 (FCC) needed
 !               write(*,*)'3E Entering Qing-Xiongmagnetic ',addphasetypedef(jt)
 ! in TDB files ALWAYS average bohr magenton numbers
-               phlista(lokph)%status1=ibset(phlista(lokph)%status1,PHBMAV)
+! Claude 2026.11.28: only for the Xiong magnetic model (37 or 25), not for
+! other type_defs such as TERNARY (777) which also arrive here
+               if(abs(addphasetypedef(jt)).eq.37 .or. &
+                    abs(addphasetypedef(jt)).eq.25) &
+                    phlista(lokph)%status1=ibset(phlista(lokph)%status1,PHBMAV)
                more=' '
 ! This is a secret way to set ferromagnetic reference state for alloys
                if(addphasetypedef(jt).eq.-37 .or. addphasetypedef(jt).eq.-25) &

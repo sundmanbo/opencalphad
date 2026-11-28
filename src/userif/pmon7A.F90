@@ -1516,7 +1516,9 @@
        jp=jp+1
        if(jp.gt.kl) then
        write(kou,*)'Max number of elements selected: ',jp,kl,size(ellist)
-          selection='Select elements /all/:'
+! Bo/Claude 2026-11-28: was '/all/' and then the final empty line
+! replaced ellist(1) by name1 (the first element in the database)
+          selection='Select elements /no more/:'
           goto 8217
        else
           selection='Select elements /no more/:'
@@ -1525,6 +1527,9 @@
     elseif(index(selection,'all').gt.0) then
 ! user has selected all, restore ellist(1)
        ellist(1)=name1
+       jp=jp-1
+    else
+! empty line after "/no more/": do not count the empty answer
        jp=jp-1
     endif
 8212 continue

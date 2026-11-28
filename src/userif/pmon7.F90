@@ -234,7 +234,7 @@ contains
     type(gtp_phase_add), pointer :: addrec
 !
     character actual_arg(2)*16
-    character cline*256,option*80,aline*128,eqname*24,aux*4
+    character cline*256,option*80,aline*128,eqname*24,aux*4,chfile*128
 ! variable phase tuple
     type(gtp_phasetuple), pointer :: phtup
 !CCI
@@ -1287,12 +1287,22 @@ contains
              call get_component_name(i1,line(i2:),ceq)
              i2=len_trim(line)+2
           enddo
+! set bit indicationg we have other components than elements
+!          write(*,363)GSNOTELCOMP,globaldata%status
+!363          format('MM setting bit GSNOTELCOMP',2i17)
           aline=' '
           call gparcdx('Give all new components: ',cline,last,&
                5,aline,line,'?Amend components')
 ! option is a character with the new components ...
           call amend_components(aline,ceq)
-          if(gx%bmperr.ne.0) goto 990
+          if(gx%bmperr.ne.0) then
+             write(*,*)'Check that your new system is not reciprocal!'
+             goto 990
+          else
+             globaldata%status=ibset(globaldata%status,GSNOTELCOMP)
+!             write(*,363)GSNOTELCOMP,globaldata%status
+             call list_all_components(kou,ceq)
+          endif
 !-------------------------
        case(11) ! amend general
 ! this asks for some general things ....
@@ -2656,13 +2666,14 @@ contains
 !=================================================================
 !         ['DATA            ','SHORT           ','PHASE           ',&
 !         'STATE_VARIABLES ','BIBLIOGRAPHY    ','MODEL_PARAM_ID  ',&
-!         'AXIS            ','TPFUN_SYMBOLS   ','QUIT            ',&
+!         'AXIS            ','TPFUN_SYMBOLS   ','                ',&
 !         'PARAMETER       ','EQUILIBRIA      ','RESULTS         ',&
 !         'CONDITIONS      ','SYMBOLS         ','LINE_EQUILIBRIA ',&
 !         'OPTIMIZATION    ','MODEL_PARAM_VAL ','ERROR_MESSAGE   ',&
 !         'ACTIVE_EQUILIBR ','ELEMENTS        ','EXCELL_CSV_FILE ',&
-!         'MQMQA_SPECIAL   ','ESTIMAT_ACCURACY','WORKING_DIRECTOR',&
-!         '                ','                ','                ']
+!         '                ','ESTIMAT_ACCURACY','WORKING_DIRECTOR',&
+!         'QUADS           ','                ','                ']
+!
 ! SHOW is main cammand 25
     CASE(6,25) ! LIST and SHOW
        if(kom.eq.25) then
@@ -2779,8 +2790,15 @@ contains
           if(buperr.ne.0) goto 990
           call find_phase_by_name(name1,iph,ics)
           if(gx%bmperr.ne.0) goto 990
-          kom3=submenu('List what for phase?',cline,last,clph,nclph,2,&
-               '?TOPHLP')
+! replace this with test of phasebit Q or X
+          if(name1.eq.'MSCL') then
+! provide as help here the quads
+             kom3=submenu('List what for phase?',cline,last,clph,nclph,2,&
+                  '?list phase ... variables')
+          else
+             kom3=submenu('List what for phase?',cline,last,clph,nclph,2,&
+                  '?List what for')
+          endif
           listphase: SELECT CASE(kom3)
 !...............................................................
           CASE DEFAULT
@@ -2810,7 +2828,7 @@ contains
           case(4:8) ! MQMQA listings, Claude 2026.11.07
 ! 4 MQMQA_SPECIAL, 5 QUADS, 6 TERNARY_ASYM, 7 EXCESS, 8 VARIABLES
 ! For several anions the cations are letters A, B, ... and anions x, y, ...
-! For one anion VARIABLES (and MQMQA_SPECIAL) use the x_ij listing
+! For one anion VARIABLES (and MQMQA_SPECIAL) use the w_ij listing
 ! the PHMQMQA bit alone is the obsolete MQMQA model
              if(.not.test_phase_status_bit(iph,PHMQMQX)) then
                 write(kou,*)'This is not the MQMQA phase'
@@ -2906,7 +2924,7 @@ contains
              call list_all_funs(lut)
           endif
 !------------------------------------------------------------
-       case(9) ! list quit, removed 2026.11.07 (QUIT and QUADS both start with Q)
+       case(9) ! list quit,removed 2026.11.07 (QUIT and QUADS both start with Q)
 !------------------------------------------------------------
        case(10) ! list parameter for a phase (just one). Last 1 means list
           call enter_parameter_interactivly(cline,last,1)
@@ -3084,17 +3102,22 @@ contains
 ! list elements
           case(20)
              call list_all_elements(kou)
+             if(btest(globaldata%status,GSNOTELCOMP)) then
+! there are also components, list them
+                call list_all_components(kou,ceq)
+             endif
 !------------------------------
 ! list Excell CSV file, code copied from PLOT
           case(21)
              call ui_list_excel_csv(cline,last,version,ceq)
 !-------------------------------------------------------------------
-! LIST MQMQA_SPECIAL removed, Claude 2026.11.07: now LIST PHASE <mqmqa> ...
+! old LIST MQMQA_SPECIAL removed, Claude 2026.11.07: now LIST PHASE <mqmqa> ...
 ! MQMQA_SPECIAL, QUADS, TERNARY_ASYM, EXCESS or VARIABLES
           case(22)
              continue
 ! LIST ESTIMATE_ACCURACY.  Additional calculations are made
 ! Eventually included in case(12) ???
+!----------------------------------------------------------
           case(23) 
              if(btest(ceq%status,EQNOEQCAL) .or. btest(ceq%status,EQFAIL)) then
                 write(kou,*)'You must calculate an equilibrium first'
@@ -3116,22 +3139,25 @@ contains
              write(kou,1685)trim(workingdir)
 1685         format('Current working directory is: ',a)
 !------------------------------
-! list QUADS, Claude 2026.11.07, AS_SPECIES: x_ABxy and species name,
+! list QUADS, Claude 2026.11.07, AS_SPECIES: w_ABxy and species name,
 ! SHORT: the same 3 on each line with the quad index
           case(25)
              if(.not.allocated(mqmqa_data%contyp)) then
                 write(kou,*)'No MQMQA phase'
                 goto 100
              endif
-             call gparcdx('How (AS_SPECIES or SHORT): ',cline,last,1,name1,&
-                  'AS_SPECIES','?List quads')
-             call capson(name1)
-             if(name1(1:1).eq.'A') then
-                call list_quads_as_species(lut,.FALSE.)
-             elseif(name1(1:1).eq.'S') then
-                call list_quads_as_species(lut,.TRUE.)
-             else
-                write(kou,*)'Only AS_SPECIES or SHORT implemented'
+!             call gparcdx('How (AS_SPECIES or SHORT): ',cline,last,1,name1,&
+!                  'SHORT','?List quads')
+!             call capson(name1)
+!             if(name1(1:1).eq.'A') then
+! this is a bit longer
+!             call list_quads_as_species(lut,.FALSE.)
+!             else
+             call list_quads_as_species(lut,.TRUE.)
+!             endif
+! if complist allocated list it!  complist is not even declared ....
+             if(allocated(ceq%complist)) then
+                write(*,*)'MM complist allocated!'
              endif
 !------------------------------
 ! list ??
@@ -3387,20 +3413,25 @@ contains
 !--------------------------------------------------------
 ! INFO changes
        case(10)
-          write(kou,'(a/)')'Writing from "OCHOME/changes.txt"'
-          open(31,file=trim(OCHOME)//'/changes.txt ',access='sequential',&
-               err=990,iostat=buperr)
+! this does not work, probably $OCHOME not set
+          call get_environment_variable('OCHOME ',ochome)
+          chfile=trim(ochome)//'/changes.txt '
+          write(kou,'(a/)')'Writing from ',trim(chfile)
+          open(31,file=chfile,access='sequential',err=990,iostat=buperr)
           changes: do while(.TRUE.)
              do i1=1,40
                 read(31,17,end=244,err=990)line
                 write(kou,17)trim(line)
 17              format(a)
              enddo
-             write(kou,*)'Press return to continue, q to quit'
-             read(kiu,17)ch1
+             write(kou,*)' *** Press return to continue, q to quit',kou,kiud
+! if kiu is reading a macro file the end= prevends crashing
+             read(kiu,17, end=244)ch1
              if(ch1.eq.'q' .or. ch1.eq.'Q') exit changes
           enddo changes
 244       close(31)
+! reset input to keyboard
+          kiu=kiud
 !--------------------------------------------------------
 ! INFO phase diagram
        case(11) 
@@ -3505,7 +3536,14 @@ contains
 ! debug and subcommands
     case(16)
 !=================================================================
-       kom2=submenu(cbas(kom),cline,last,cdebug,ncdebug,1,'?TOPHLP')
+!       write(*,*)'Default help: ',kom
+! default selection ASYMMETRIES
+!       kom2=submenu(cbas(kom),cline,last,cdebug,ncdebug,1,'?Debug help')
+       kom2=submenu('Debug what?',cline,last,cdebug,ncdebug,11,'?Debug help')
+!         ['FREE_LISTS      ','STOP_ON_ERROR   ','PARAMETER_STRUCT',&
+!          'SPECIES         ','TPFUN           ','HELP            ',&
+!          'TRACE           ','SYMBOL_VALUE    ','MAP_STARTPOINTS ',&
+!          'GRID            ','ASYMMETRIES     ','BOMBMATTA       ']
        debug: SELECT CASE (kom2)
 !------------------------------
        CASE DEFAULT
@@ -3686,16 +3724,25 @@ contains
           call check_all_phases(i1,ceq)
 !..................................
 ! DEBUG ASYMMETRIES ... 
+! it is actually just a listing
        case(11)
-          call gparcx('Phase name: ',cline,last,1,name1,' ','?Debug asymmetry')
+          call gparcx('Phase name: ',cline,last,1,name1,' ',&
+               '?Debug phase ... asymmetry')
           if(buperr.ne.0) goto 990
           call find_phase_by_name(name1,iph,ics)
           if(gx%bmperr.ne.0) goto 990
-!
-          lokcs=phasetuple(iph)%lokvares
-          parres=>ceq%phase_varres(lokcs)
-          write(*,*)'MM not implemented'
-! emergency debug as I forgotten the whole data structure
+          call get_phase_compset(iph,ics,lokph,lokcs)
+!          lokcs=phasetuple(iph)%lokvares
+! lokph?
+!          if(btest(ceq%status,EQFAIL)) write(lut,6305)'above'
+!          if(btest(phlista(lokph)%status1,PHMQMQX)) then
+          if(test_phase_status_bit(iph,PHMQMQX)) then
+             call gparcx('Type ?? for list',cline,last,1,ch1,' ',&
+                  '?Debug phase ... asymmetry')
+             parres=>ceq%phase_varres(lokcs)
+          else
+             write(*,*)'MM Only MQMQA phases has asymmetries'
+          endif
 !........................
        case(12) ! test bombmatta for mapping
           nullify(starteqs(1)%P1)

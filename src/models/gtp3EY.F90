@@ -185,6 +185,8 @@
 ! for tempraty storage of phase data
     integer phnsub,phisub
     character (len=:), allocatable :: lowt, default_lowt,tpfun
+! Claude 2026.11.28: text of a Bibitem
+    character (len=:), allocatable :: bibtext
     character (len=:), allocatable :: hight,default_hight,expr
     character (len=:), allocatable :: parid,bibref
     character*16 usedtpfun   ! is tpfun found in Expr of Parameter or TPfun
@@ -211,13 +213,27 @@
     integer ip,iq,ir,is,it,level,prevlev,lk,kk,semicolon,lph,jp
     integer missbib,unknowntp,jel,skip,rewinds
     type(octerxpol), allocatable, target :: terxpol
+! Claude 2026.11.28: TernaryGroups texts, applied when all data read
+    type tgroups
+       character(len=:), allocatable :: text
+    end type tgroups
+    integer, parameter :: maxtgrp=10
+    type(tgroups) :: tgrp(maxtgrp)
+    integer ntgrp
+    character(len=:), allocatable :: tgphase,tggroups,tgexcept
 !
 ! initiate position in arrays for storing selected information
 ! We automatically introdce Va
 ! We may have to order elements and species alphabetically!!
     nselel=0; nselsp=1; nselph=0; nselpar=0; nseltp=0; nselbib=0
+    ntgrp=0
 
 ! software defaults
+! Claude 2026.11.28: a PyCalphad XML file has its own reader (gtp3EP)
+    if(is_pycalphad_file(masterfile)) then
+       call pycalphad_read(masterfile,nel,el)
+       return
+    endif
     default_lowt='298.15'
     default_hight='6000'
     debug=.false.
@@ -285,8 +301,18 @@
 !    write(*,*)'Opening XTDB file: ',trim(masterfile)
     unit=unit1
     fline=0
+! Claude 2026.11.28: add default extension as for TDB files in readtdb
+    if(.not.(index(masterfile,'.xtdb').gt.0 &
+         .or. index(masterfile,'.XTDB').gt.0)) then
+       masterfile(len_trim(masterfile)+1:)='.XTDB'
+    endif
+! Claude 2026.11.28: iostat added, a missing file is an error, not a crash
     open(unit,file=masterfile,&
-         access='sequential',form='formatted',status='old')
+         access='sequential',form='formatted',status='old',iostat=gx%bmperr)
+    if(gx%bmperr.ne.0) then
+       write(*,*)'3EY I/O error opening file: ',trim(masterfile),gx%bmperr
+       return
+    endif
 ! zero main file line number
     currentfile=masterfile
 ! zero position in characters containing attributes
@@ -348,7 +374,11 @@
 ! we must read all elements and species before the phases
           nomorelements=.FALSE.
           if(tagname.eq.'Element ') then
-             refstate='SER'; 
+! Claude 2026.11.28: all attributes extracted before calling OCenterel,
+! previously it was called after the first attribute (Id) only.
+! getrel sets buperr (not gx%bmperr) for errors.
+             refstate='SER'; element=' '
+             mass=1.0D0; h298=0.0D0; s298=0.0D0
              ip=1; values=' '
              do while(getatt(attributes,ip,attname,values))
                 ignore: if(attname(1:2).eq.'Id') then
@@ -361,40 +391,40 @@
 !                   write(*,*)'Ignoring: ',trim(values),len_trim(values)
                    cycle readall
                 endif ignore
-                element=values
 ! this element is selected, extract its data, 
 ! what about the same element several times in the xtdbfile?
+                if(attname(1:2).eq.'Id') element=values
                 if(attname(1:8).eq.'Refstate') refstate=trim(values)
                 if(attname(1:4).eq.'Mass') then
                    jp=1
                    call getrel(values,jp,mass)
-                   if(gx%bmperr.ne.0) then
+                   if(buperr.ne.0) then
                       write(*,*)'3EY Illegal mass for ',trim(values)
-                      gx%bmperr=0; mass=1.0D0
+                      buperr=0; mass=1.0D0
                    endif
                    if(mass.le.zero) mass=1.0D0
                 endif
                 if(attname(1:4).eq.'H298') then
                    jp=1
                    call getrel(values,jp,h298)
-                   if(gx%bmperr.ne.0) then
+                   if(buperr.ne.0) then
                       write(*,*)'3EY Illegal h298 for ',trim(values)
-                      gx%bmperr=0; h298=0.0D0
+                      buperr=0; h298=0.0D0
                    endif
                 endif
                 if(attname(1:4).eq.'S298') then
                    jp=1
-                   call getrel(values,jp,mass)
-                   if(gx%bmperr.ne.0) then
+                   call getrel(values,jp,s298)
+                   if(buperr.ne.0) then
                       write(*,*)'3EY Illegal S298 for ',trim(values)
-                      gx%bmperr=0; s298=0.0D0
+                      buperr=0; s298=0.0D0
                    endif
                 endif
-! all attributes saved here if element selected
-!                mass=1.0D0; h298=0.0D0; s298=0.0D0
-                call OCenterel(element,tpfun,refstate,mass,h298,s298)
-             cycle readall
              enddo
+! all attributes saved here if element selected
+             if(element.ne.' ') &
+                  call OCenterel(element,tpfun,refstate,mass,h298,s298)
+             cycle readall
           endif
        endif
 !---------------------------
@@ -727,6 +757,10 @@
              if(xtdbtags(kk).eq.' ') exit findtag
           endif
        enddo findtag
+! Claude 2026.11.28: accept old or alternative tag names (aliases)
+       if(tagno.eq.0) then
+          if(tagname(1:lk).eq.'DisorderedPhase ') tagno=15
+       endif
 !       write(*,99)tagname(1:lk),tagno,fline,level,matt
 99     format('99 Tag: ',a,', number',i3,', line: ',i7,', level: ',2i3)
 !
@@ -893,8 +927,10 @@
 !          write(*,88)fline,ip
 88        format(/'In Trange',2i7)
           ip=1; values=' '
+! Claude 2026.11.28: default set before the loop, inside it reset a HighT
+! given before Expr
+          hight=default_hight
           do while(getatt(attributes,ip,attname,values))
-             hight=default_hight
              if(attname(1:4).eq.'Expr') expr=trim(values)
              if(attname(1:5).eq.'HighT') hight=trim(values)
           enddo
@@ -918,9 +954,11 @@
              deallocate(phrec)
           endif
           allocate(phrec)
+! Claude 2026.11.28: default state set before the loop, inside the loop it
+! overwrote a State attribute given before other attributes
+          phrec%state='S'
           do while(getatt(attributes,ip,attname,values))
 !             write(*,38)trim(attname),trim(values)
-             phrec%state='S'
              if(attname(1:2).eq.'Id') then
                 phrec%id=trim(values)
              endif
@@ -978,7 +1016,8 @@
        case(13) ! AmendPhase
           ip=1; values=' '
           do while(getatt(attributes,ip,attname,values))
-             if(attname(1:6).eq.'Models') phrec%amendph=trim(values)
+! Claude 2026.11.28: accept both Models (XTDB v016) and Model
+             if(attname(1:5).eq.'Model') phrec%amendph=trim(values)
           enddo
 !------------------------------------------
        case(14) ! Appendix
@@ -1036,6 +1075,8 @@
           ip=1; values=' '
           lowt=default_lowt
           hight=default_hight
+! Claude 2026.11.28: no Bibref attribute must not keep the previous one
+          bibref=' '
           do while(getatt(attributes,ip,attname,values))
 !             write(*,38)trim(attname),trim(values)
              if(attname(1:2).eq.'Id') parid=trim(values)
@@ -1079,30 +1120,53 @@
 !------------------------------------------
        case(20) ! Bibitem from masterfile.
 ! From an AppendXTDB the subroutine xtdbbiblio is used
-! assume Id is always before text
+! Claude 2026.11.28: attributes Id and Text in any order, the text is entered
+! in OC (tdbrefs) if the reference is used by an entered parameter
           ip=1; values=' '
-          if(getatt(attributes,ip,attname,values)) then
-             if(attname(1:2).eq.'Id') bibref=trim(values)
-             lk=len_trim(bibref)
-!             write(*,*)'Bibitem: "',bibref(1:lk),'" line:',fline
-! next attribute should be the reference text
-             values=' '
-             if(getatt(attributes,ip,attname,values)) then
-! check if reference missing
-                do kk=1,nselbib
-                   if(bibref(1:lk).eq.selbib(kk)%bibitem(1:lk)) then
-                      if(selbib(kk)%status.lt.0) then
-                         selbib(kk)%status=1
-! ignore attname, just take the next attribute value
-                         selbib(kk)%data=trim(values)
-                      endif
-                   endif
-                enddo
+          bibref=' '; bibtext=' '
+          do while(getatt(attributes,ip,attname,values))
+             if(attname(1:2).eq.'Id') then
+                bibref=trim(values)
              else
-! there is no text for this bibitem
-                write(*,375)bibref(1:lk),nselbib,kk
+! any other attribute is taken as the reference text
+                bibtext=trim(values)
+             endif
+          enddo
+          lk=len_trim(bibref)
+          if(lk.gt.0) then
+             if(len_trim(bibtext).eq.0) then
+                write(*,375)bibref(1:lk)
 375             format('*** Warning bibref "',a,'" has no text')
-                selbib(kk)%data='No text'
+                bibtext='No text'
+             endif
+             do kk=1,nselbib
+                if(bibref(1:lk).eq.trim(selbib(kk)%bibitem)) then
+                   if(selbib(kk)%status.lt.0) then
+                      selbib(kk)%status=1
+                      selbib(kk)%data=trim(bibtext)
+                      call xtdb_enter_bibitem(bibref,bibtext)
+                   endif
+                endif
+             enddo
+          endif
+!------------------------------------------
+       case(31) ! TernaryGroups
+! Claude 2026.11.28: same text as after TYPE_DEF ... TERNARY in TDB files
+          ip=1; values=' '
+          tgphase=' '; tggroups=' '; tgexcept=' '
+          do while(getatt(attributes,ip,attname,values))
+             if(attname(1:5).eq.'Phase') tgphase=trim(values)
+             if(attname(1:6).eq.'Groups') tggroups=trim(values)
+             if(attname(1:10).eq.'Exceptions') tgexcept=trim(values)
+          enddo
+          if(len_trim(tgphase).gt.0 .and. len_trim(tggroups).gt.0) then
+             if(ntgrp.lt.maxtgrp) then
+                ntgrp=ntgrp+1
+                tgrp(ntgrp)%text=trim(tgphase)//' GROUPS '//trim(tggroups)
+                if(len_trim(tgexcept).gt.0) tgrp(ntgrp)%text=&
+                     tgrp(ntgrp)%text//' EXCEPTIONS '//trim(tgexcept)
+             else
+                write(*,*)'3EY too many TernaryGroups tags ',maxtgrp
              endif
           endif
 !------------------------------------------
@@ -1342,12 +1406,29 @@
 !
 999 continue
     close(unit)
+! Claude 2026.11.28: ternary asymmetries after all parameters entered,
+! as in readtdb
+    if(nel.gt.0) then
+       do kk=1,ntgrp
+          call set_ternary_asymmetry_tdb(tgrp(kk)%text)
+          if(gx%bmperr.ne.0) then
+             write(*,*)'3EY error setting ternary asymmetries',gx%bmperr
+             gx%bmperr=0
+          endif
+       enddo
+    endif
 1000 continue
 ! list or save all data in OC data structures
+! Claude 2026.11.28: the data are now entered directly in OC.  The listing
+! (with "Press return") only in debug mode, an error is always reported
     if(.not.ignorEOT) then
-       write(*,312)trim(masterfile),xtdberr
-312 format(/'Listing of selected data from XTDB file: ',a,', error: ',i5)
-       call list_selected_xtdbdata
+       if(xtdberr.ne.0) write(*,311)trim(masterfile),xtdberr
+311    format(/'3EY Error reading XTDB file: ',a,', error: ',i5)
+       if(debug) then
+          write(*,312)trim(masterfile),xtdberr
+312       format(/'Listing of selected data from XTDB file: ',a,', error: ',i5)
+          call list_selected_xtdbdata
+       endif
     endif
     return
 1100 continue
@@ -1906,10 +1987,9 @@
 !
     fline=0
     pretag=' '
-    open(unit,file=appfile,access='sequential',form='formatted',&
-         err=1200,status='old')
-!
-! initiating xtdbmpid
+! Claude 2026.11.28: initiate xtdbmpid before opening appfile, otherwise
+! xtdbmodel is never allocated if the file is missing (crash in
+! checkifparisneeded).  The default MPIDs are then used.
     if(.not.allocated(xtdbmodel)) then
 ! maybe deallocate and allocate new?
        write(*,*)'Allocating model MPID'
@@ -1917,6 +1997,9 @@
     else
        write(*,*)'3EY using current model MPID'
     endif
+    open(unit,file=appfile,access='sequential',form='formatted',&
+         err=1200,status='old')
+!
 !
 !    write(*,*)'Model file opened'
     level=0
@@ -2172,6 +2255,8 @@
 !                         write(*,50)selbib(nbib)%bibitem,values
 50                       format('Reference: ',a,' is ',a) 
                          selbib(nbib)%data=trim(values)
+! Claude 2026.11.28: enter the reference text in OC
+                         call xtdb_enter_bibitem(selbib(nbib)%bibitem,values)
                          exit find
                       else
                          write(*,60)trim(appfile),fline
@@ -2366,7 +2451,8 @@
     integer nbib,lbib,kk,same
     lbib=len_trim(bibref)
     do nbib=1,nselbib
-       if(bibref.eq.selbib(nbib)%bibitem(1:lbib)) goto 1000
+! Claude 2026.11.28: compare whole names (REF10 and REF101)
+       if(bibref(1:lbib).eq.trim(selbib(nbib)%bibitem)) goto 1000
     enddo
 ! it is a new reference
 !    if(nselbib.gt.0) write(*,*)'Adding bibref: "',bibref,'" "',&
@@ -2452,7 +2538,7 @@
     character*(*) spname,stoi,mqmqa,uniquac
 !\end{verbatim}
 ! this requires extracting the stoichiometry ... 
-    integer ia,ib,nel,kk,mel,kp
+    integer ia,ib,nel,kk,mel,kp,nendold
     character*2 el(10)
     double precision coef(10),qq
 ! this nend should be reinitiated when the NEW command
@@ -2494,13 +2580,20 @@
              goto 1000
           endif
        enddo thissp
+! Claude 2026.11.28: in OC the electron is always /-, as in decode_stoik
+! change /+n to /- with -n, otherwise cations like FE+2 are not entered
+       do ia=1,nel
+          if(el(ia).eq.'/+') then
+             el(ia)='/-'; coef(ia)=-coef(ia)
+          endif
+       enddo
 ! enter the species in OC
        call enter_species(spname, nel, el, coef)
        if(gx%bmperr.ne.0) goto 1000
 ! enter the species in temporary here
        nselsp=nselsp+1
        selsp(nselsp)%species=spname
-       write(*,*)'3EY New species "',trim(selsp(nselsp)%species),'" ',nselsp
+!       write(*,*)'3EY New species "',trim(selsp(nselsp)%species),'" ',nselsp
 ! Hm here I allocate a place for the electon, maybe use mel?
        allocate(selsp(nselsp)%elnames(mel))
        allocate(selsp(nselsp)%stoicc(mel))
@@ -2529,11 +2622,20 @@
 572       format('3EY Call mqmqa_species: "',a,'" "',a,'" ')
 ! mqmqa_species in gtp3B.  It will check everything and enter the species in OC
 ! provided the elements are entered!!!
-          call mqmqa_species(spname,mqmqa,nend)
+! Claude 2026.11.28: add " :" as in gtp3EP so mqmqa_species does not read
+! beyond the end of the text when the quad is skipped
+! nconst is set to zero in mqmqa_species at the first call (nend<0)
+          nendold=0
+          if(nend.ge.0) nendold=mqmqa_data%nconst
+          call mqmqa_species(spname,trim(mqmqa)//' :',nend)
           if(gx%bmperr.ne.0) then
              write(*,*)'3E error creating MQMQA quad',gx%bmperr
              goto 1000
           endif
+! Claude 2026.11.28: nconst not incremented means the quad was skipped
+! (an element not selected), do not add it to selsp
+! (nend is incremented only for FNN quads)
+          if(mqmqa_data%nconst.le.nendold) goto 1000
        endif
 !       write(*,*)'3EY spname modified? ',spname,nselsp
 ! modify the name
@@ -2544,7 +2646,8 @@
 !               trim(name1)
 !          tdbwarning=.TRUE.
 !         write(*,*)'3E tdbwarning set true 3'
-       selsp(nend)%extra=mqmqa
+! Claude 2026.11.28: index nselsp, not nend (nend=0 if first quad skipped)
+       selsp(nselsp)%extra=mqmqa
     endif
 !    if(uniquac(1:1).ne.' ') selsp(nselsp)%extra=mqmqa
 1000 continue
@@ -2829,7 +2932,11 @@
     character*24 constituent,ch1*1
     character*1024 ccxx
     logical none,giveup
+! Claude 2026.11.28: constituents selected for entering the phase in OC
+    integer nrr,knr(maxsubl)
+    character*24 const(maxconst)
 !
+    nrr=0; knr=0
     if(.not.nomorelements) then
 ! when first phase enetered we cannot entoer more elements/species
 ! we should arrange elements and species in alphanetical order!
@@ -2894,6 +3001,12 @@
                    ccxx=trim(ccxx)//' '//trim(constituent)
 !                   write(*,*)'Saving constituent in ccxx',trim(ccxx)
                    none=.false.
+! Claude 2026.11.28: also save in const and knr for enter_phase
+                   if(nrr.lt.maxconst) then
+                      nrr=nrr+1
+                      const(nrr)=constituent
+                      knr(ns)=knr(ns)+1
+                   endif
                 endif
              else
                 exit any
@@ -2922,6 +3035,12 @@
     if(allocated(phrec%dispar)) then
 !       write(*,*)'Phase ',trim(phrec%id),' has dispart ',trim(phrec%dispar)
        selph(nselph)%dispar=phrec%dispar
+    endif
+! Claude 2026.11.28: enter the phase directly in OC
+    call xtdb_enter_phase(phrec,ms,knr,const)
+    if(gx%bmperr.ne.0) then
+       write(*,*)'3EY error entering phase ',trim(phrec%id),gx%bmperr
+       gx%bmperr=0
     endif
 ! this is not needed, at the end the records in firstxpol will be searched
 !    xpol=>firstxpol
@@ -2954,6 +3073,141 @@
     nselph=nselph-1
     goto 1000
   end subroutine OCenterphase
+
+!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
+
+!\begin{verbatim}
+  subroutine xtdb_enter_phase(phrec,nsl,knr,const)
+! Claude 2026.11.28: enter a phase from an XTDB file directly in OC
+! using the same routines as readtdb (gtp3E).
+! phrec has the data from the Phase tag and its nested tags
+! nsl is number of sublattices, knr(1..nsl) number of selected constituents
+! in each sublattice and const the selected constituents in sequential order
+    implicit none
+    type(phnest) :: phrec
+    integer nsl,knr(*)
+    character*24 const(*)
+!\end{verbatim}
+    character name1*24,model*24,phtype*1,word*24,more*4
+    double precision sites(maxsubl),xxx
+    integer ip,ll,iph,ics,lokph,lokcs,emodel,nd1,jl,nk
+    logical warning
+    character (len=:), allocatable :: confent,amend
+!
+    name1=phrec%id
+    call capson(name1)
+    confent=' '
+    if(allocated(phrec%confent)) confent=trim(phrec%confent)
+    call capson(confent)
+    amend=' '
+    if(allocated(phrec%amendph)) amend=trim(phrec%amendph)
+    call capson(amend)
+! the site ratios
+    sites=0.0D0
+    read(phrec%mult,*,err=900,end=900)(sites(ll),ll=1,nsl)
+! model and phase type as used in readtdb
+    phtype=phrec%state
+    call capson(phtype)
+    if(phtype.ne.'G' .and. phtype.ne.'L') phtype=' '
+    model='CEF '
+    if(confent.eq.'IDEAL') then
+! the ideal model is the CEF without excess parameters
+       continue
+    elseif(confent.eq.'I2SL') then
+       model='I2SL '; phtype='Y'
+    elseif(confent.eq.'MQMQA') then
+! in readtdb the MQMQA phase has type X, model MQMQX and one sublattice
+       model='MQMQX '; phtype='X'
+       nk=knr(1)
+    elseif(confent.eq.'UNIQUAC') then
+       model='UNIQUAC '
+    elseif(confent.ne.'CEF') then
+       write(*,10)trim(confent),trim(name1)
+10     format('3EY unknown Configuration "',a,'" for phase ',a,', CEF used')
+    endif
+! permutations for 4 sublattice ordering are set by the phase type
+    if(index(amend,'FCC4PERM').gt.0) phtype='F'
+    if(index(amend,'BCC4PERM').gt.0) phtype='B'
+    emodel=0
+    warning=.false.
+    call enter_phase(name1,nsl,knr,const,sites,model,phtype,warning,emodel)
+    if(gx%bmperr.ne.0) goto 1000
+    call find_phase_by_name_exact(name1,iph,ics)
+    if(gx%bmperr.ne.0) goto 1000
+    lokph=phases(iph)
+! models in the AmendPhase Models attribute
+    ip=1
+    do while(len_trim(amend(ip:)).gt.0)
+! extract next word separated by spaces
+       do while(amend(ip:ip).eq.' ')
+          ip=ip+1
+       enddo
+       ll=index(amend(ip:)//' ',' ')
+       word=amend(ip:ip+ll-2)
+       ip=ip+ll
+       select case(trim(word))
+       case('IHJBCC')
+          call add_addrecord(lokph,'Y',indenmagnetic)
+       case('IHJREST')
+          call add_addrecord(lokph,'N',indenmagnetic)
+       case('IHJQX')
+! in TDB files always average Bohr magneton numbers
+          phlista(lokph)%status1=ibset(phlista(lokph)%status1,PHBMAV)
+! The XTDB model does not say if BCC (Y) or other (N) lattice
+          more=' '
+          if(index(name1,'BCC').gt.0) then
+             more(1:1)='Y'
+          else
+             more(1:1)='N'
+          endif
+          call add_addrecord(lokph,more,xiongmagnetic)
+       case('GEIN')
+          call add_addrecord(lokph,' ',einsteincp)
+       case('LIQ2STATE')
+          call add_addrecord(lokph,' ',twostatemodel1)
+       case('FCC4PERM','BCC4PERM')
+! already handled by phtype
+          continue
+       case default
+          write(*,20)trim(word),trim(name1)
+20        format('3EY ignoring unknown model "',a,'" for phase ',a)
+       end select
+       if(gx%bmperr.ne.0) goto 1000
+    enddo
+! DisorderedPart, phrec%dispar is "sum [Disordered] [Subtract]"
+    if(allocated(phrec%dispar)) then
+       ip=1
+       call getrel(phrec%dispar,ip,xxx)
+       if(buperr.ne.0) then
+          buperr=0
+          write(*,*)'3EY no Sum in DisorderedPart for ',trim(name1)
+          goto 1000
+       endif
+       nd1=nint(xxx)
+! jl=1 if the phase can be completely disordered (Subtract="Y")
+! jl=0 for phases like sigma which never disorder
+       jl=0
+       if(index(phrec%dispar(ip:),'Y').gt.0) jl=1
+       call add_fraction_set(iph,'D',nd1,jl)
+       if(gx%bmperr.ne.0) goto 1000
+       if(jl.eq.0) then
+! the formula unit of the disordered set is the sum of ordered sites
+          call get_phase_compset(iph,1,lokph,lokcs)
+          if(gx%bmperr.ne.0) goto 1000
+          xxx=0.0D0
+          do ll=1,nd1
+             xxx=xxx+firsteq%phase_varres(lokcs)%sites(ll)
+          enddo
+          firsteq%phase_varres(lokcs)%disfra%fsites=xxx
+       endif
+    endif
+1000 continue
+    return
+900 continue
+    write(*,*)'3EY error reading Multiplicities for phase ',trim(name1)
+    gx%bmperr=4399
+    goto 1000
+  end subroutine xtdb_enter_phase
 
 !\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
 
@@ -3078,12 +3332,15 @@
        selpar(nselpar)%parname=trim(parname)
        selpar(nselpar)%data=trim(wholexpr)
     endif
+! Claude 2026.11.28: enter the parameter directly in OC
+    call xtdb_enter_parameter(parname,wholexpr,bibref)
 ! if entered in OC then add bibref to selbibref
     lk=len_trim(bibref)
     if(lk.gt.0) then
        do nn=1,nselbib
 ! exit if already in selbib
-          if(bibref.eq.selbib(nn)%bibitem(1:lk)) goto 300
+! Claude 2026.11.28: compare whole names, REF10 was taken as REF101
+          if(bibref(1:lk).eq.trim(selbib(nn)%bibitem)) goto 300
        enddo
        if(nselbib.ge.maxbib) then
           write(*,*)'Too many bibliographic references 2 ',maxbib
@@ -3110,6 +3367,186 @@
 1000 continue
     return
   end subroutine OCenterpar
+
+!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
+
+!\begin{verbatim}
+  subroutine xtdb_enter_bibitem(bibid,text)
+! Claude 2026.11.28: enter a bibliographic reference from an XTDB file in OC
+! as readtdb does with LIST_OF_REFERENCES
+    implicit none
+    character*(*) bibid,text
+!\end{verbatim}
+    character refx*16
+    integer iref
+    refx=bibid
+    call capson(refx)
+    call tdbrefs(refx,trim(text),1,iref)
+    if(gx%bmperr.ne.0) then
+       write(*,*)'3EY error entering reference ',trim(refx),gx%bmperr
+       gx%bmperr=0
+    endif
+    return
+  end subroutine xtdb_enter_bibitem
+
+!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
+
+!\begin{verbatim}
+  subroutine xtdb_store_tpfun(tpfuname,expr)
+! Claude 2026.11.28: store a TPfun from an XTDB file in OC
+! expr is "lowT expression; highT Y expression; highT N" as in TDB files
+    implicit none
+    character*(*) tpfuname,expr
+!\end{verbatim}
+    character name1*24
+    character (len=:), allocatable :: text
+    integer lrot,jss
+    name1=tpfuname
+    call capson(name1)
+! R and RTLNP are predefined in OC
+    if(name1.eq.'R' .or. name1.eq.'RTLNP') goto 1000
+    text=trim(expr)//' !'
+! # is used in TDB files for function names, not in XTDB, remove anyway
+    jss=index(text,'#')
+    do while(jss.gt.0)
+       text(jss:jss)=' '
+       jss=index(text,'#')
+    enddo
+    lrot=0
+    call store_tpfun(name1,text,lrot,0)
+    if(gx%bmperr.ne.0) then
+       write(*,10)trim(name1),gx%bmperr,trim(expr)
+10     format('3EY error storing TPfun ',a,i6/a)
+       gx%bmperr=0
+    endif
+1000 continue
+    return
+  end subroutine xtdb_store_tpfun
+
+!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
+
+!\begin{verbatim}
+  subroutine xtdb_enter_parameter(parname,expr,bibref)
+! Claude 2026.11.28: enter a parameter from an XTDB file directly in OC.
+! The same steps as for PARAMETER in readtdb (gtp3E).
+! parname is the parameter Id, like G(FCC_A1,FE:VA;0) or
+! G(MSCL,K/CL-Q,KMG/CL-Q;G,1,0,0); expr is "lowT expression; highT N bibref"
+! Not an error if the phase or a constituent is not entered.
+    implicit none
+    character*(*) parname,expr,bibref
+!\end{verbatim}
+    character name1*24,name2*24,name4*512,funname*512,refx*16,ch1*1
+    character (len=:), allocatable :: text
+    integer lp1,lp2,typty,fractyp,jph,kkk,lokph,nsl,nint,ideg,lrot,ip,jp,jss
+    integer endm(maxsubl),lint(2,3)
+!
+    funname=parname
+    call capson(funname)
+! remove any spaces inside the parameter name
+    jss=index(trim(funname),' ')
+    do while(jss.gt.0)
+       funname(jss:)=funname(jss+1:)
+       jss=index(trim(funname),' ')
+    enddo
+    lp1=index(funname,'(')
+    lp2=index(funname,',')
+    if(lp1.le.1 .or. lp2.lt.lp1) then
+       write(*,*)'3EY illegal parameter Id: ',trim(parname)
+       goto 1000
+    endif
+! the model parameter identifier (MPID)
+    name1=funname(1:lp1-1)
+! the phase
+    name2=funname(lp1+1:lp2-1)
+    call find_phase_by_name_exact(name2,jph,kkk)
+    if(gx%bmperr.ne.0) then
+! phase not entered, not an error
+       gx%bmperr=0; goto 1000
+    endif
+    lokph=phases(jph)
+    typty=0
+    if(name1(1:2).eq.'G ' .or. name1(1:2).eq.'L ') then
+       typty=1
+    elseif(name1(1:3).eq.'TC ') then
+       typty=2
+    elseif(name1(1:6).eq.'BMAGN ') then
+       typty=3
+    else
+       call get_parameter_typty(name1,lokph,typty)
+       if(gx%bmperr.ne.0) then
+          write(*,*)'3EY unknown MPID "',trim(name1),'" in ',trim(parname)
+          gx%bmperr=0; goto 1000
+       endif
+    endif
+    fractyp=1
+! the constituent array without final )
+    name4=funname(lp2+1:)
+    jp=index(name4,')')
+    if(jp.le.0) then
+       write(*,*)'3EY missing ) in parameter ',trim(parname)
+       goto 1000
+    endif
+    name4(jp:)=' '
+! ionic liquid parameters with only neutrals, as in readtdb
+    if(btest(phlista(lokph)%status1,PHIONLIQ)) then
+       if(index(name4,':').le.0) then
+          name4(3:)=name4
+          name4(1:2)='*:'
+       endif
+    endif
+    call decode_constarr(lokph,name4,nsl,endm,nint,lint,ideg)
+    if(gx%bmperr.ne.0) then
+! a constituent not entered, not an error
+       gx%bmperr=0; goto 1000
+    endif
+! the name of the TP function for the parameter, as in readtdb
+    ip=index(funname,',')
+    if(ip.gt.7) funname(7:)=funname(ip:)
+    ip=0; jp=0
+400 continue
+    ip=ip+1
+405 continue
+    ch1=funname(ip:ip)
+    if((ch1.ge.'A' .and. ch1.le.'Z') .or. (ch1.ge.'0' .and. ch1.le.'9')) &
+         goto 400
+    if(ch1.ne.' ') then
+       funname(ip:)=funname(ip+1:)
+       jp=jp+1
+       if(jp.lt.8) goto 405
+       funname(ip+1:)=' '
+    endif
+    funname='_'//funname
+! the expression terminated by ! as in TDB files
+    text=trim(expr)//' !'
+    jss=index(text,'#')
+    do while(jss.gt.0)
+       text(jss:jss)=' '
+       jss=index(text,'#')
+    enddo
+    lrot=0
+    call store_tpfun(funname,text,lrot,0)
+    if(gx%bmperr.ne.0) then
+       write(*,10)trim(parname),gx%bmperr,trim(expr)
+10     format('3EY error storing expression for ',a,i6/a)
+       gx%bmperr=0; goto 1000
+    endif
+    refx=bibref
+    call capson(refx)
+    call enter_parameter(lokph,typty,fractyp,nsl,endm,nint,lint,ideg,&
+         lrot,refx)
+    if(gx%bmperr.ne.0) then
+       if(gx%bmperr.eq.4376) then
+          write(*,*)'3EY duplicate parameter ignored: ',trim(parname)
+       elseif(gx%bmperr.ne.4096 .and. gx%bmperr.ne.4066 .and. &
+            gx%bmperr.ne.4154) then
+! 4096 and 4066 mean constituent not entered, 4154 missing reference
+          write(*,*)'3EY error ',gx%bmperr,' entering ',trim(parname)
+       endif
+       gx%bmperr=0
+    endif
+1000 continue
+    return
+  end subroutine xtdb_enter_parameter
 
 !\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!\/!
 
@@ -3145,6 +3582,8 @@
 !---------------------------------------------------------
 
 ! There are 5 models with MPID, 3 magnetic, Einstein, liq2state
+! Claude 2026.11.28: use default MPIDs if no AppendXTDB model file read
+    if(.not.allocated(xtdbmodel)) call xtdbinitmpid(nxtdbmpids)
     do jmod=1,5
 !       write(*,*)'Testing ',mpid,'. number of MPIDs for jmod ',&
 !            jmod,xtdbmodel(jmod)%nmpid
@@ -3185,106 +3624,33 @@
 ! if lph>0 check also that the constituents are present in correct sublattices
 ! a comma deparates constituents in a sublattice, a colon in different
 ! the semicolon and ) is the end of constituents
-    lcomma=index(parname(lk:),',')
-    lcolon=index(parname(lk:),':')
+! Claude 2026.11.28: simpler check of the constituent array.  It ends at
+! the first ; or ).  Commas after the ; (as in MQMQA excess parameters like
+! L(MSCL,KMG/CL-Q,K/CL-Q,MG/CL-Q;G,1,0)) were taken as constituents.
     lsemic=index(parname(lk:),';')
     lright=index(parname(lk:),')')
-!    write(*,195)trim(parname(lk:)),lcolon,lcomma,lsemic,lright,lk
-195 format('Constituent array "',a,'" ',5i5)
-    if(lcomma.eq.0 .and. lcolon.eq.0) then
-! the single constituent is terminated by ; or )
-       if(lsemic.eq.0) then
-! there is always )
-          constituent=parname(lk:lk+lright-2)
-       else
-! if there is a ; that comes before )
-          constituent=parname(lk:lk+lsemic-2)
-       endif
-!       write(*,*)'Constituent 1: ',trim(constituent)
-! A wildcard * in a single sublattice phase (rare!) is accepted
-       if(constituent(1:1).eq.'*') goto 500
-       do js=1,nselsp
-          if(constituent.eq.selsp(js)%species) goto 500
-       enddo
-       goto 1100
+    if(lsemic.gt.0 .and. (lright.eq.0 .or. lsemic.lt.lright)) then
+       lend=lk+lsemic-2
+    elseif(lright.gt.0) then
+       lend=lk+lright-2
     else
-! we have to handle several sublattices and interacting constituents
-! I do not understand the -4, I thought -2 would be correct
-       if(lsemic.eq.0) then
-          lend=lk+lsemic-4
-       else
-          lend=lk+lright-4
-       endif
-!       write(*,*)'More: "',trim(parname(lk:)),'"',lcolon,lcomma,lend
-! loop to extract all constituents terminated by , or : before lend
-       more: do while(.true.)
-          if(lcolon.gt.0 .and. lcomma.gt.0) then
-             if(lcolon.lt.lcomma) then
-                constituent=parname(lk:lk+lcolon-2)
-!                write(*,*)'Constituent 2: ',trim(constituent)
-                lk=lk+lcolon
-                lcomma=lcomma-lcolon
-! lk is updated to position after the constutent found
-                lcolon=index(parname(lk:),':')
-!                if(lcolon.gt.0) lcolon=lk+lcolon
-!               write(*,*)'Remaining: "',trim(parname(lk:)),'"',lk,lcolon,lcomma
-             else
-                constituent=parname(lk:lk+lcomma-2)
-!                write(*,*)'Constituent 3: ',trim(constituent)
-                lk=lk+lcomma
-                lcolon=lcolon-lcomma
-                lcomma=index(parname(lk:),',')
-!                if(lcomma.gt.0) lcomma=lk+lcomma
-!               write(*,*)'Remaining: "',trim(parname(lk:)),'"',lk,lcolon,lcomma
-             endif
-! accept a wildcard "*" only if all other constituents selected
-             if(constituent(1:1).ne.'*') then
-                do js=1,nselsp
-                   if(constituent.eq.selsp(js)%species) cycle more
-                enddo
-             endif
-! constituent is not not selected
-             goto 1100
-          endif
-!          write(*,*)'Only comma or colon',lcolon,lcomma,lend
-          if(lcolon.gt.0) then
-             constituent=parname(lk:lk+lcolon-2)
-!             write(*,*)'Constituent 4: ',trim(constituent)
-             lk=lk+lcolon
-             lcolon=index(parname(lk:),':')
-!             if(lcolon.gt.0) lcolon=lk+lcolon
-!             write(*,*)'Remaining: "',trim(parname(lk:)),'"',lk,lcolon,lcomma
-          elseif(lcomma.gt.0) then
-             constituent=parname(lk:lk+lcomma-2)
-!             write(*,*)'Constituent 5: ',trim(constituent)
-             lk=lk+lcomma
-             lcomma=index(parname(lk:),',')
-!             if(lcomma.gt.0) lcomma=lk+lcomma
-!             write(*,*)'Remaining: "',trim(parname(lk:)),'"',lk,lcolon,lcomma
-          else
-             constituent=parname(lk:lend)
-!             write(*,*)'Constituent 6: ',trim(constituent),lk,lend,lsemic
-             lk=lend
-          endif
-! always accept wildcard *
-          if(constituent(1:1).eq.'*') goto 500
-          do js=1,nselsp
-             if(constituent.eq.selsp(js)%species) then
-                if(lk.eq.lend) then
-                   goto 500
-                else
-                   cycle more
-                endif
-             endif
-          enddo
-! constituent is not entered
-          goto 1100
-! maybe there are more constituents, unless lk is lk is ge lend
-200       continue
-          if(lk.ge.lend) exit more
-          cycle more
-       enddo more
+       lend=len_trim(parname)
     endif
+! extract constituents separated by , or :
+    more: do while(lk.le.lend)
+       lcomma=index(parname(lk:lend)//',',',')
+       lcolon=index(parname(lk:lend)//':',':')
+       lm=min(lcomma,lcolon)
+       constituent=parname(lk:lk+lm-2)
+       lk=lk+lm
+! always accept wildcard *
+       if(constituent(1:1).eq.'*') cycle more
+       do js=1,nselsp
+          if(constituent.eq.selsp(js)%species) cycle more
+       enddo
+! constituent is not entered
+       goto 1100
+    enddo more
 ! we have the phase and species, enter parameter
 500 continue
 !    write(*,*)'Phase and constituents OK'
@@ -3401,6 +3767,9 @@
     integer nn
 ! check if tpfun uses other tpfun
     call addmissingtp(tpfuname)  ! the wholexpr is a global variable
+! Claude 2026.11.28: store the TPfun in OC, wholexpr is "lowT expr; highT N"
+! rewind 0 means references to not yet entered TPfuns are allowed
+    call xtdb_store_tpfun(tpfuname,wholexpr)
 ! add bibref here otherwise it may be entered as missing TPfun       
 !    write(*,10)tpfuname,trim(wholexpr)
 10  format('In xtdbOCfun: ',a,2x,a,2x,a)
@@ -3419,7 +3788,8 @@
     write(*,*)'In OCenterbibitem'
     ll=len_trim(bibitem)
     do nbib=1,nselbib
-       if(bibitem.eq.selbib(nbib)%bibitem(1:ll)) goto 200
+! Claude 2026.11.28: compare whole names (REF10 and REF101)
+       if(bibitem(1:ll).eq.trim(selbib(nbib)%bibitem)) goto 200
     enddo
 ! bibitem not found
     goto 1000

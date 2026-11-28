@@ -277,10 +277,12 @@
            '" Elements="',a,'" />')
    endif
    nl=nl+1
-   write(lut,95)ModelAppendXTDB
-95 format('  <DatabaseInfo Info="Test version of XTDB format gtp3EX.FOR" />'/&
-          '  <AppendXTDB Models="',a,'" />')
-   nl=nl+2
+   write(lut,95)
+! Claude 2026.11.28: no AppendXTDB as the model file is not written
+!95 format('  <DatabaseInfo Info="Test version of XTDB format gtp3EX.FOR" />'/&
+!          '  <AppendXTDB Models="',a,'" />')
+95 format('  <DatabaseInfo Info="Written by SAVE XTDB in OpenCalphad" />')
+   nl=nl+1
 ! Writing in this order (option writing parameters by phase?)
 ! 1: Elements and species
 ! 2: Phases
@@ -302,12 +304,27 @@
       text80=' '
 ! ip is set to 1 inside encode_stoik, text is the stoichiometry with 8 digits
       call encode_stoik(text80,ip,8,ia)
-! if MQMQA or UNIQUAC ???????
+! Claude 2026.11.28: MQMQA quads are written with the MQMQA attribute, the
+! text after the name in the TDB file (Z values hidden, maybe 2 extra reals)
+! and the Id without -Q.  Written after all other species as a quad like
+! NAU2/CL needs U2.
+      if(splista(ia)%quadindex.gt.0) cycle
       write(lut,110)trim(splista(ia)%symbol),text80(1:ip)
 110   format(2x,'<Species Id="',a,'" Stoichiometry="',a,'" />')
       nl=nl+1
    enddo
-   write(*,*)'No check for MQMQA or UNIQUAC species'
+   do ia=1,noofsp
+      if(splista(ia)%quadindex.le.0) cycle
+      text256=splista(ia)%mqmqa1
+! the reader replaced the final ! by : and may have kept a comment after it
+      ip=index(text256,':')
+      if(ip.gt.0) text256(ip:)=' '
+      ip=index(splista(ia)%symbol,'-Q')
+      if(ip.le.0) ip=len_trim(splista(ia)%symbol)+1
+      write(lut,111)splista(ia)%symbol(1:ip-1),trim(adjustl(text256))
+111   format(2x,'<Species Id="',a,'" MQMQA="',a,'" />')
+      nl=nl+1
+   enddo
 !----------------------------------------------------------------------
 ! in gtp3C.F90 there is a subroutine list_phase_data2 for TDB files
 ! 2: Phases
@@ -494,6 +511,10 @@
       write(lut,290)
 290   format('  </Phase>')
       nl=nl+1
+! Claude 2026.11.28: MQMQA ternary asymmetries as in SAVE TDB (gtp3C)
+      if(btest(phlista(lokph)%status1,PHMQMQX)) then
+         call write_xtdb_tergroups(lut,phlista(lokph)%name,nl)
+      endif
 !
 !      write(*,*)'3E Finished this phase'
    enddo phaseloop
@@ -512,7 +533,8 @@
 !----------------------------- CHANGE HERE if gtp3_xml.F90 changes
 ! 4: TPfuns  this is the tag xmlel(26) 
    write(lut,*)' <TPfun Id="R"     Expr="8.31451;" />'
-   write(lut,*)' <TPfun Id="RTLNP" Expr="R*T*LN(1.0E-5)*P);" />'
+! Claude 2026.11.28: parenthesis corrected, R and RTLNP are predefined in OC
+   write(lut,*)' <TPfun Id="RTLNP" Expr="R*T*LN(1.0E-5*P);" />'
    nl=nl+2
 !   write(*,*)'3E tpfuns: ',notpf(),freetpfun
    tpfuns: do ia=3,notpf()
@@ -615,7 +637,8 @@
             line=' '
             call loadc(2,bibrefs(ia)%wprefspec,line(1:ip))
 ! check to < > and &
-!            call check_illegal_xml(line,ip)
+! Claude 2026.11.28: activated, OU.TDB has texts like O1<G> which XML forbids
+            call replace_illegal_xml(line,ip)
 !            write(*,*)'Bibitem: ',trim(line),ip
             write(lut,410)trim(bibrefs(ia)%reference),trim(line)
 410         format('    <Bibitem Id="',a,'" Text="',a,'" /> ')
@@ -676,9 +699,10 @@
    enddo amp
    quote: do while(.true.)
 ! this means " is replaced by a single '
-      jp=index(line(1:ip),'''')
+! Claude 2026.11.28: it searched for ' (allowed in XML), now for "
+      jp=index(line(1:ip),'"')
       if(jp.eq.0) exit quote
-      line(jp:jp)='#'
+      line(jp:jp)=''''
    enddo quote
    return
  end subroutine replace_illegal_xml
@@ -757,21 +781,18 @@
       jp=index(expr(ip:),' Y ')
       if(jp.gt.0) then
 ! more ranges, save end of this range do not check highT limit
-         tlim8=expr(ip:ip+jp-2)
-         if(tlim8.ne.hightdef) then
-            if(lrange) then
-               line(kp:)='" HighT="'//expr(ip:ip+jp-2)//'" />'
-            else
-! there is a seconed or more ranges, the bibref should be part of TPfun tag
-               line(kp:)='" HighT="'//expr(ip:ip+jp-2)//'" >'
-               if(bibref(1:1).ne.' ') then
-                  kp=len_trim(line)
-                  line(kp:)=' Bibref="'//trim(bibref)//'" >'
-                  bibref=' '
-               endif
-            endif
+! Claude 2026.11.28: a breakpoint always written as HighT.  The first tag
+! must not be closed by /> as Trange tags follow, also if the breakpoint is
+! the default HighT.  The bibref belongs to the first tag.
+         line(kp:)='" HighT="'//expr(ip:ip+jp-2)//'"'
+         if(lrange) then
+            line=trim(line)//' />'
          else
-            line(kp:)='" />'
+            if(bibref(1:1).ne.' ') then
+               line=trim(line)//' Bibref="'//trim(bibref)//'"'
+               bibref=' '
+            endif
+            line=trim(line)//' >'
          endif
          lrange=.TRUE.
 !         write(*,*)'3E line: ',trim(line)
@@ -819,6 +840,61 @@
 
 !/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!
 
+!\addtotable subroutine write_xtdb_tergroups
+!\begin{verbatim}
+ subroutine write_xtdb_tergroups(lut,phname,nl)
+! Claude 2026.11.28: write the ternary asymmetries of the MQMQA phase as
+!  <TernaryGroups Phase="MSCL" Groups="NA K ; U2 U3Q ; / CL ;"
+!                 Exceptions="U2:NA,K NA:U2,U3Q" />
+! with the same text as SAVE TDB writes after GROUPS and EXCEPTIONS.
+! The text from mqmqa_write_groups is captured using a scratch file.
+   implicit none
+   integer lut,nl
+   character*(*) phname
+!\end{verbatim}
+   integer lsc,ll,nk,ip,ie
+   character line*256
+   character (len=:), allocatable :: all
+! same test as in gtp3C if there are any asymmetries
+   nk=0
+   if(mqmqa_data%nan.ge.2) then
+      if(allocated(mqmqa_data%catgroup)) nk=1
+   elseif(allocated(tersys)) then
+      do ll=1,size(tersys)
+         if(maxval(tersys(ll)%isasym).gt.0) nk=nk+1
+      enddo
+   endif
+   if(nk.eq.0) goto 1000
+   open(newunit=lsc,status='scratch',form='formatted')
+   call mqmqa_write_groups(lsc)
+   rewind(lsc)
+   all=' '
+   do while(.true.)
+      read(lsc,'(a)',end=100)line
+      all=trim(all)//' '//trim(adjustl(line))
+   enddo
+100 continue
+   close(lsc)
+   ip=index(all,'GROUPS')
+   ie=index(all,'EXCEPTIONS')
+   if(ip.le.0) goto 1000
+   if(ie.gt.ip) then
+      write(lut,10)trim(phname),trim(adjustl(all(ip+6:ie-1))),&
+           trim(adjustl(all(ie+10:)))
+10    format('  <TernaryGroups Phase="',a,'" Groups="',a,'"'/&
+           '                 Exceptions="',a,'" />')
+      nl=nl+2
+   else
+      write(lut,11)trim(phname),trim(adjustl(all(ip+6:)))
+11    format('  <TernaryGroups Phase="',a,'" Groups="',a,'" />')
+      nl=nl+1
+   endif
+1000 continue
+   return
+ end subroutine write_xtdb_tergroups
+
+!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!!/!\!
+
 !\addtotable subroutine write_parameters
 !\begin{verbatim}
  subroutine write_parameters(lokph,lut,typ,nl)
@@ -833,6 +909,9 @@
 !
    integer ilist(9), endm(15), lint(2,3)
    character text*2000,prop*32,funexpr*1000,phname*24,ch1*1,toopsp(3)*24
+! Claude 2026.11.28: for MQMQX excess parameters
+   character mqmqxchar*7
+   integer ppow,qpow,rpow
    logical mqmqa,noelin1,subref
 ! This is the index of PARAMETER in xtdbtags
    integer, parameter :: xmlpartag=17
@@ -1168,6 +1247,42 @@
 ! unknown property ...
                write(*,*)'unknown property type yy: ',typty
                prop='ZZ'
+            endif
+! Claude 2026.11.28: MQMQX excess parameters as in SAVE TDB (gtp3C)
+! G(MSCL,K/CL-Q,KMG/CL-Q,MG/CL-Q;G,1,0,0), the letter and powers after ;
+            if(btest(phlista(lokph)%status1,PHMQMQX) .and. &
+                 typty.ge.34 .and. typty.le.36) then
+               if(typty.eq.34) mqmqxchar(1:2)='G,'
+               if(typty.eq.35) mqmqxchar(1:2)='Q,'
+               if(typty.eq.36) mqmqxchar(1:2)='B,'
+               ppow=proprec%extra/100
+               mqmqxchar(3:4)=char(ppow+ichar('0'))//','
+               qpow=(proprec%extra-100*ppow)/10
+               mqmqxchar(5:6)=char(qpow+ichar('0'))//','
+               rpow=proprec%extra-100*ppow-10*qpow
+               mqmqxchar(7:7)=char(rpow+ichar('0'))
+               jdeg=-1
+               call encode_constarr(text,nsl,endm,nint,lint,jdeg)
+               write(funexpr,300)'G',trim(phname),trim(text)
+! the Id ends with ";0)", replace "0)" by mqmqxchar
+               ip=len_trim(funexpr)-1
+               funexpr(ip:)=mqmqxchar//')'
+               ip=ip+8
+               call list_tpfun(proprec%degreelink(0),1,funexpr(ip:))
+               ip=len_trim(funexpr)
+               if(len_trim(proprec%reference).le.0) then
+                  funexpr(ip+1:)=' Default '
+               else
+                  funexpr(ip+1:)=' '//proprec%reference
+               endif
+               if(typ.eq.1) then
+                  ip=len_trim(funexpr)
+                  call wrice2(lun,4,12,78,1,funexpr(1:ip))
+               else
+                  call exp2xml(lut,funexpr,xtdbtags(xmlpartag),nl)
+               endif
+               proprec=>proprec%nextpr
+               cycle ptyloop2
             endif
 ! note changes here must be repeated for endmember parameters above
             degree: do jdeg=0,proprec%degree

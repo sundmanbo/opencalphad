@@ -8909,6 +8909,12 @@
 ! this is the 4th real or a new quadrupole
    call getrel(inline,ip,val)
    if(buperr.ne.0) then
+      if(ip.gt.len(inline)) then
+! reading beyond the end of input, maybe acceptable??
+         write(*,812)len(inline),inline
+812      format('3B line 8192 :',i3,' "',a,'" ?')
+         buperr=0; goto 100
+      endif
       ch1=inline(ip:ip)
       call capson(ch1)
       if((ch1.ge.'A' .and. ch1.le.'Z') .or. ch1.eq.':') then
@@ -9755,7 +9761,7 @@
       enddo
    else
       ext='.TDB'
-      call gparcx('Database: ',cline,last,1,database,' ','?Enter matrial')
+      call gparcx('Database: ',cline,last,1,database,' ','?Enter material')
 ! this extracts all element symbols from database
       call checkdb2(database,ext,nel,selel)
       if(gx%bmperr.ne.0) goto 1000
@@ -9784,7 +9790,7 @@
 102   format('Input expected in ',a/)
 110   continue
       call gparcx('First alloying element:',cline,last,1,alloy(1),' ',&
-           '?Enter matrial')
+           '?Enter material')
       nv=0
       call capson(alloy(1))
       do j1=1,nel

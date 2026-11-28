@@ -91,7 +91,8 @@
         'BinarySystem      ',&
         'TernarySystem     ',&
 ! 30 above, ------------------- add new tags below
-        '                  ',& ! Free
+! Claude 2026.11.28: ternary asymmetry groups as in TDB TYPE_DEF ... TERNARY
+        'TernaryGroups     ',& ! Phase, Groups and Exceptions attributes
         '                  ',&
         '                  ',&
         '                  ',&
