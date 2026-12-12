@@ -1,0 +1,856 @@
+<XTDB Version="0.1.14" Software="OpenCalphad  7.006" Date="2026-12-12" >
+  <Defaults LowT="298.15" HighT="6000" Bibref="U.N. Known" Elements="VA /-" />
+  <DatabaseInfo Info="Written by SAVE XTDB in OpenCalphad" />
+  <Element Id="C" Refstate="GRAPHITE" Mass="1.201100E+01" H298="1.054000E+03" S298="5.740000E+00" />
+  <Element Id="CR" Refstate="BCC_A2" Mass="5.199600E+01" H298="4.050000E+03" S298="2.356000E+01" />
+  <Element Id="FE" Refstate="BCC_A2" Mass="5.584700E+01" H298="4.489000E+03" S298="2.728000E+01" />
+  <Element Id="MO" Refstate="BCC_A2" Mass="9.594000E+01" H298="4.589000E+03" S298="2.856000E+01" />
+  <Element Id="SI" Refstate="DIAMOND_A4" Mass="2.808500E+01" H298="3.217500E+03" S298="1.882000E+01" />
+  <Element Id="V" Refstate="BCC_A2" Mass="5.094100E+01" H298="4.507000E+03" S298="3.089000E+01" />
+  <Species Id="VA" Stoichiometry="VA" />
+  <Species Id="C" Stoichiometry="C" />
+  <Species Id="CR" Stoichiometry="CR" />
+  <Species Id="FE" Stoichiometry="FE" />
+  <Species Id="MO" Stoichiometry="MO" />
+  <Species Id="SI" Stoichiometry="SI" />
+  <Species Id="V" Stoichiometry="V" />
+  <Species Id="C1" Stoichiometry="C" />
+  <Species Id="C2" Stoichiometry="C2" />
+  <Species Id="C3" Stoichiometry="C3" />
+  <Species Id="C4" Stoichiometry="C4" />
+  <Species Id="C5" Stoichiometry="C5" />
+  <Species Id="C6" Stoichiometry="C6" />
+  <Species Id="C7" Stoichiometry="C7" />
+  <Species Id="V1C1" Stoichiometry="V1C" />
+  <Phase Id="LIQUID" Configuration="CEF" State="L" >
+    <Sublattices NumberOf="1" Multiplicities="1" >
+      <Constituents Sublattice="1" List="C CR FE MO SI V" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="BCC_A2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 3" >
+      <Constituents Sublattice="1" List="CR FE MO SI V" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+    <AmendPhase Models="IHJBCC" />
+  </Phase>
+  <Phase Id="CBCC_A12" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="CR FE SI V" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+    <AmendPhase Models="IHJREST" />
+  </Phase>
+  <Phase Id="CEMENTITE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 1" >
+      <Constituents Sublattice="1" List="CR FE MO V" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CHI_A12" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="24 10 24" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="CR MO" />
+      <Constituents Sublattice="3" List="CR FE MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CR1SI1" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="CR" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CR2VC2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="2 1 2" >
+      <Constituents Sublattice="1" List="CR" />
+      <Constituents Sublattice="2" List="V" />
+      <Constituents Sublattice="3" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CR3SI" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 1" >
+      <Constituents Sublattice="1" List="CR SI" />
+      <Constituents Sublattice="2" List="CR SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CR5SI3" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="5 3" >
+      <Constituents Sublattice="1" List="CR" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CRSI2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 2" >
+      <Constituents Sublattice="1" List="CR SI" />
+      <Constituents Sublattice="2" List="CR SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="CUB_A13" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="CR FE SI V" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="DIAMOND_A4" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="1" Multiplicities="1" >
+      <Constituents Sublattice="1" List="C SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FCC_A1" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="CR FE MO SI V" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+    <AmendPhase Models="IHJREST" />
+  </Phase>
+  <Phase Id="FE1SI1" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="0.5 0.5" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FE2SI" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="0.666667 0.333333" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FE4N" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="4 1" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FE5SI3" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="0.625 0.375" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FE8SI2C" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="8 2 1" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+      <Constituents Sublattice="3" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FECN_CHI" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="5 2" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FESI2_H" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="0.3 0.7" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="FESI2_L" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="0.333333 0.666667" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="GRAPHITE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="1" Multiplicities="1" >
+      <Constituents Sublattice="1" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="HCP_A3" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 0.5" >
+      <Constituents Sublattice="1" List="CR FE MO SI V" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+    <AmendPhase Models="IHJREST" />
+  </Phase>
+  <Phase Id="KSI_CARBIDE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 1" >
+      <Constituents Sublattice="1" List="CR FE MO" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="LAVES_PHASE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="2 1" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M23C6" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="20 3 6" >
+      <Constituents Sublattice="1" List="CR FE V" />
+      <Constituents Sublattice="2" List="CR FE MO V" />
+      <Constituents Sublattice="3" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M3C2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 2" >
+      <Constituents Sublattice="1" List="CR MO V" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M3SI" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 1" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="SI" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M5C2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="5 2" >
+      <Constituents Sublattice="1" List="FE V" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M6C" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="4" Multiplicities="2 2 2 1" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="MO" />
+      <Constituents Sublattice="3" List="CR FE MO V" />
+      <Constituents Sublattice="4" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="M7C3" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="7 3" >
+      <Constituents Sublattice="1" List="CR FE MO V" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="MC_ETA" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="MO" />
+      <Constituents Sublattice="2" List="C VA" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="MC_SHP" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="MO" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="MONI_DELTA" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="24 20 12" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="CR FE MO" />
+      <Constituents Sublattice="3" List="MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="MU_PHASE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="7 2 4" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="MO" />
+      <Constituents Sublattice="3" List="CR FE MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="P_PHASE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="24 20 12" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="CR FE MO" />
+      <Constituents Sublattice="3" List="MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="R_PHASE" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="27 14 12" >
+      <Constituents Sublattice="1" List="CR FE" />
+      <Constituents Sublattice="2" List="MO" />
+      <Constituents Sublattice="3" List="CR FE MO" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="SIC" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="1 1" >
+      <Constituents Sublattice="1" List="SI" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="SIGMA" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="3" Multiplicities="8 4 18" >
+      <Constituents Sublattice="1" List="FE" />
+      <Constituents Sublattice="2" List="CR MO V" />
+      <Constituents Sublattice="3" List="CR FE MO V" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="V3C2" Configuration="CEF" State="S" >
+    <Sublattices NumberOf="2" Multiplicities="3 2" >
+      <Constituents Sublattice="1" List="FE V" />
+      <Constituents Sublattice="2" List="C" />
+    </Sublattices>
+  </Phase>
+  <!-- all phases written -->
+  <Parameter Id="G(LIQUID,C;0)"  Expr=" +117369-24.63*T+GHSERCC+GPCLIQ;"  Bibref="REF283" />
+  <Parameter Id="G(LIQUID,CR;0)"  Expr=" +24339.955-11.420225*T+2.37615E-21*T**7+GHSERCR+GPCRLIQ;" HighT="2180" Bibref="REF283" >
+    <Trange Expr="+18409.36-8.563683*T+2.88526E+32*T**(-9)+GHSERCR+GPCRLIQ;" />
+  </Parameter>
+  <Parameter Id="G(LIQUID,FE;0)"  Expr=" +GFELIQ+GPFELIQ;"  Bibref="REF283" />
+  <Parameter Id="G(LIQUID,MO;0)"  Expr=" +41831.347-14.694912*T+4.24519E-22*T**7+GHSERMO+GPMOLIQ;" HighT="2896" Bibref="REF283" >
+    <Trange Expr="+34095.373-11.890046*T+4.849315E+33*T**(-9)+GHSERMO+GPMOLIQ;" HighT="5000" />
+  </Parameter>
+  <Parameter Id="G(LIQUID,SI;0)"  Expr=" +50696.36-30.099439*T+2.09307E-21*T**7+GHSERSI;" HighT="1687" Bibref="REF283" >
+    <Trange Expr="+49828.165-29.559069*T+4.20369E+30*T**(-9)+GHSERSI;" HighT="3600" />
+  </Parameter>
+  <Parameter Id="G(LIQUID,V;0)"  Expr=" +20764.117-9.455552*T-5.19136E-22*T**7+GHSERVV;" HighT="790" Bibref="REF283" >
+    <Trange Expr="+20764.117-9.455552*T-5.19136E-22*T**7+GHSERVV;" HighT="2183" />
+    <Trange Expr="+22072.354-10.0848*T-6.44389E+31*T**(-9)+GHSERVV;" HighT="4000" />
+  </Parameter>
+  <Parameter Id="G(LIQUID,C,CR;0)"  Expr=" -90526-25.9116*T;"  Bibref="REF101" />
+  <Parameter Id="G(LIQUID,C,CR;1)"  Expr=" +80000;"  Bibref="REF101" />
+  <Parameter Id="G(LIQUID,C,CR;2)"  Expr=" +80000;"  Bibref="REF101" />
+  <Parameter Id="G(LIQUID,C,CR,FE;0)"  Expr=" -496063;"  Bibref="REF322" />
+  <Parameter Id="G(LIQUID,C,CR,FE;1)"  Expr=" +57990;"  Bibref="REF322" />
+  <Parameter Id="G(LIQUID,C,CR,FE;2)"  Expr=" +61404;"  Bibref="REF322" />
+  <Parameter Id="G(LIQUID,C,CR,V;0)"  Expr=" -769497;"  Bibref="REF324" />
+  <Parameter Id="G(LIQUID,C,CR,V;1)"  Expr=" +263981;"  Bibref="REF324" />
+  <Parameter Id="G(LIQUID,C,CR,V;2)"  Expr=" +3599;"  Bibref="REF324" />
+  <Parameter Id="G(LIQUID,C,FE;0)"  Expr=" -124320+28.5*T;"  Bibref="REF190" />
+  <Parameter Id="G(LIQUID,C,FE;1)"  Expr=" +19300;"  Bibref="REF190" />
+  <Parameter Id="G(LIQUID,C,FE;2)"  Expr=" +49260-19*T;"  Bibref="REF190" />
+  <Parameter Id="G(LIQUID,C,FE,SI;0)"  Expr=" +445740;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,C,FE,SI;1)"  Expr=" -6065-35.33*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,C,FE,SI;2)"  Expr=" +2545792-1450.6*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,C,FE,V;0)"  Expr=" -60000;"  Bibref="REF270" />
+  <Parameter Id="G(LIQUID,C,FE,V;1)"  Expr=" -60000;"  Bibref="REF270" />
+  <Parameter Id="G(LIQUID,C,FE,V;2)"  Expr=" +100000;"  Bibref="REF270" />
+  <Parameter Id="G(LIQUID,C,FE,MO;0)"  Expr=" -37800;"  Bibref="REF113" />
+  <Parameter Id="G(LIQUID,C,MO;0)"  Expr=" -217800+38.41*T;"  Bibref="REF104" />
+  <Parameter Id="G(LIQUID,C,MO;1)"  Expr=" +30000;"  Bibref="REF104" />
+  <Parameter Id="G(LIQUID,C,MO;2)"  Expr=" +47000;"  Bibref="REF104" />
+  <Parameter Id="G(LIQUID,C,SI;0)"  Expr=" -133000+30.97*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,C,V;0)"  Expr=" -284196+38.952*T;"  Bibref="REF256" />
+  <Parameter Id="G(LIQUID,C,V;1)"  Expr=" +96335-17.775*T;"  Bibref="REF256" />
+  <Parameter Id="G(LIQUID,C,V;2)"  Expr=" +102050;"  Bibref="REF256" />
+  <Parameter Id="G(LIQUID,CR,FE;0)"  Expr=" -14550+6.65*T;"  Bibref="REF107" />
+  <Parameter Id="G(LIQUID,CR,FE,V;0)"  Expr=" +14881;"  Bibref="REF323" />
+  <Parameter Id="G(LIQUID,CR,FE,V;1)"  Expr=" +17968;"  Bibref="REF323" />
+  <Parameter Id="G(LIQUID,CR,FE,V;2)"  Expr=" -7692;"  Bibref="REF323" />
+  <Parameter Id="G(LIQUID,CR,MO;0)"  Expr=" +15810-6.714*T;"  Bibref="REF123" />
+  <Parameter Id="G(LIQUID,CR,MO;1)"  Expr=" -6220;"  Bibref="REF123" />
+  <Parameter Id="G(LIQUID,CR,SI;0)"  Expr=" -120157.52+16.63891*T;"  Bibref="REF90" />
+  <Parameter Id="G(LIQUID,CR,SI;1)"  Expr=" -49502.35+13.76967*T;"  Bibref="REF90" />
+  <Parameter Id="G(LIQUID,CR,V;0)"  Expr=" -9874-2.6964*T;"  Bibref="REF323" />
+  <Parameter Id="G(LIQUID,CR,V;1)"  Expr=" -1720-2.5237*T;"  Bibref="REF323" />
+  <Parameter Id="G(LIQUID,FE,MO;0)"  Expr=" -6973-0.37*T;"  Bibref="REF10" />
+  <Parameter Id="G(LIQUID,FE,MO;1)"  Expr=" -9424+4.502*T;"  Bibref="REF10" />
+  <Parameter Id="G(LIQUID,FE,SI;0)"  Expr=" -164435+41.977*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,FE,SI;1)"  Expr=" -21.523*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,FE,SI;2)"  Expr=" -18821+22.07*T;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,FE,SI;3)"  Expr=" +9696;"  Bibref="REF99" />
+  <Parameter Id="G(LIQUID,FE,V;0)"  Expr=" -34679+1.895*T;"  Bibref="REF269" />
+  <Parameter Id="G(LIQUID,FE,V;1)"  Expr=" +10209;"  Bibref="REF269" />
+  <Parameter Id="G(BCC_A2,CR:C;0)"  Expr=" +GHSERCR+3*GHSERCC+GPCRBCC+3*GPCGRA+416000;"  Bibref="REF101" />
+  <Parameter Id="TC(BCC_A2,CR:C;0)"  Expr=" -311.5;"  Bibref="REF101" />
+  <Parameter Id="BMAG(BCC_A2,CR:C;0)"  Expr=" -.008;"  Bibref="REF101" />
+  <Parameter Id="G(BCC_A2,CR:VA;0)"  Expr=" +GHSERCR+GPCRBCC;"  Bibref="REF283" />
+  <Parameter Id="TC(BCC_A2,CR:VA;0)"  Expr=" -311.5;"  Bibref="REF281" />
+  <Parameter Id="BMAG(BCC_A2,CR:VA;0)"  Expr=" -.01;"  Bibref="REF281" />
+  <Parameter Id="G(BCC_A2,FE:C;0)"  Expr=" +322050+75.667*T+GHSERFE+GPFEBCC+3*GHSERCC+3*GPCGRA;"  Bibref="REF190" />
+  <Parameter Id="TC(BCC_A2,FE:C;0)"  Expr=" +1043;"  Bibref="REF190" />
+  <Parameter Id="BMAG(BCC_A2,FE:C;0)"  Expr=" +2.22;"  Bibref="REF190" />
+  <Parameter Id="G(BCC_A2,FE:VA;0)"  Expr=" +GHSERFE+GPFEBCC;"  Bibref="REF283" />
+  <Parameter Id="TC(BCC_A2,FE:VA;0)"  Expr=" +1043;"  Bibref="REF281" />
+  <Parameter Id="BMAG(BCC_A2,FE:VA;0)"  Expr=" +2.22;"  Bibref="REF281" />
+  <Parameter Id="G(BCC_A2,MO:C;0)"  Expr=" +331000-75*T+GHSERMO+3*GHSERCC;"  Bibref="REF104" />
+  <Parameter Id="G(BCC_A2,MO:VA;0)"  Expr=" +GHSERMO+GPMOBCC;" HighT="5000"  Bibref="REF283" />
+  <Parameter Id="G(BCC_A2,SI:C;0)"  Expr=" +322050-75.667*T+GSIBCC+3*GHSERCC+3*GPCGRA;"  Bibref="REF98" />
+  <Parameter Id="G(BCC_A2,SI:VA;0)"  Expr=" +GSIBCC;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(BCC_A2,V:C;0)"  Expr=" +108449+GHSERVV+3*GHSERCC;"  Bibref="REF256" />
+  <Parameter Id="G(BCC_A2,V:VA;0)"  Expr=" +GHSERVV;" HighT="4000"  Bibref="REF283" />
+  <Parameter Id="G(BCC_A2,CR,FE:C;0)"  Expr=" -1250000+667.7*T;"  Bibref="REF322" />
+  <Parameter Id="TC(BCC_A2,CR,FE:C;0)"  Expr=" +1650;"  Bibref="REF102" />
+  <Parameter Id="TC(BCC_A2,CR,FE:C;1)"  Expr=" +550;"  Bibref="REF102" />
+  <Parameter Id="BMAG(BCC_A2,CR,FE:C;0)"  Expr=" -0.85;"  Bibref="REF102" />
+  <Parameter Id="G(BCC_A2,CR:C,VA;0)"  Expr=" -190*T;"  Bibref="REF101" />
+  <Parameter Id="G(BCC_A2,CR,FE:VA;0)"  Expr=" +20500-9.68*T;"  Bibref="REF107" />
+  <Parameter Id="TC(BCC_A2,CR,FE:VA;0)"  Expr=" +1650;"  Bibref="REF107" />
+  <Parameter Id="TC(BCC_A2,CR,FE:VA;1)"  Expr=" +550;"  Bibref="REF107" />
+  <Parameter Id="BMAG(BCC_A2,CR,FE:VA;0)"  Expr=" -0.85;"  Bibref="REF107" />
+  <Parameter Id="G(BCC_A2,CR,FE,V:VA;0)"  Expr=" +14881;"  Bibref="REF323" />
+  <Parameter Id="G(BCC_A2,CR,FE,V:VA;1)"  Expr=" +17968;"  Bibref="REF323" />
+  <Parameter Id="G(BCC_A2,CR,FE,V:VA;2)"  Expr=" -7692;"  Bibref="REF323" />
+  <Parameter Id="G(BCC_A2,CR,MO:VA;0)"  Expr=" +28890-7.962*T;"  Bibref="REF123" />
+  <Parameter Id="G(BCC_A2,CR,MO:VA;1)"  Expr=" +5974-2.428*T;"  Bibref="REF123" />
+  <Parameter Id="G(BCC_A2,CR,SI:VA;0)"  Expr=" -102850.19+9.85457*T;"  Bibref="REF90" />
+  <Parameter Id="G(BCC_A2,CR,SI:VA;1)"  Expr=" -49502.35+13.76967*T;"  Bibref="REF90" />
+  <Parameter Id="G(BCC_A2,CR,V:VA;0)"  Expr=" -9875-2.6964*T;"  Bibref="REF323" />
+  <Parameter Id="G(BCC_A2,CR,V:VA;1)"  Expr=" -1720-2.5237*T;"  Bibref="REF323" />
+  <Parameter Id="G(BCC_A2,FE,MO:C;0)"  Expr=" -1250000+667.7*T;"  Bibref="REF325" />
+  <Parameter Id="TC(BCC_A2,FE,MO:C;0)"  Expr=" +335;"  Bibref="REF104" />
+  <Parameter Id="TC(BCC_A2,FE,MO:C;1)"  Expr=" +526;"  Bibref="REF104" />
+  <Parameter Id="G(BCC_A2,FE,SI:C;0)"  Expr=" +78866;"  Bibref="REF99" />
+  <Parameter Id="G(BCC_A2,FE,V:C;0)"  Expr=" -23674+0.465*T;"  Bibref="REF270" />
+  <Parameter Id="G(BCC_A2,FE,V:C;1)"  Expr=" +8283;"  Bibref="REF270" />
+  <Parameter Id="G(BCC_A2,FE:C,VA;0)"  Expr=" -190*T;"  Bibref="REF190" />
+  <Parameter Id="G(BCC_A2,FE,MO:VA;0)"  Expr=" +36818-9.141*T;"  Bibref="REF10" />
+  <Parameter Id="G(BCC_A2,FE,MO:VA;1)"  Expr=" -362-5.724*T;"  Bibref="REF10" />
+  <Parameter Id="TC(BCC_A2,FE,MO:VA;0)"  Expr=" +335;"  Bibref="REF10" />
+  <Parameter Id="TC(BCC_A2,FE,MO:VA;1)"  Expr=" +526;"  Bibref="REF10" />
+  <Parameter Id="G(BCC_A2,FE,SI:VA;0)"  Expr=" +4*L0BCC-4*FESIW1;"  Bibref="REF98" />
+  <Parameter Id="G(BCC_A2,FE,SI:VA;1)"  Expr=" +8*L1BCC;"  Bibref="REF98" />
+  <Parameter Id="G(BCC_A2,FE,SI:VA;2)"  Expr=" +16*L2BCC;"  Bibref="REF98" />
+  <Parameter Id="TC(BCC_A2,FE,SI:VA;1)"  Expr=" +8*ETCFESI;"  Bibref="REF98" />
+  <Parameter Id="G(BCC_A2,FE,V:VA;0)"  Expr=" -23674+0.465*T;"  Bibref="REF269" />
+  <Parameter Id="G(BCC_A2,FE,V:VA;1)"  Expr=" +8283;"  Bibref="REF269" />
+  <Parameter Id="TC(BCC_A2,FE,V:VA;0)"  Expr=" -110;"  Bibref="REF111" />
+  <Parameter Id="TC(BCC_A2,FE,V:VA;1)"  Expr=" +3075;"  Bibref="REF111" />
+  <Parameter Id="TC(BCC_A2,FE,V:VA;2)"  Expr=" +808;"  Bibref="REF111" />
+  <Parameter Id="TC(BCC_A2,FE,V:VA;3)"  Expr=" -2169;"  Bibref="REF111" />
+  <Parameter Id="BMAG(BCC_A2,FE,V:VA;0)"  Expr=" -2.26;"  Bibref="REF111" />
+  <Parameter Id="G(BCC_A2,V:C,VA;0)"  Expr=" -297868;"  Bibref="REF256" />
+  <Parameter Id="G(CBCC_A12,CR:C;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(CBCC_A12,CR:VA;0)"  Expr=" +11087+2.7196*T+GHSERCR;"  Bibref="REF283" />
+  <Parameter Id="G(CBCC_A12,FE:C;0)"  Expr=" +80000+GHSERFE+GHSERCC;"  Bibref="REF267" />
+  <Parameter Id="G(CBCC_A12,FE:VA;0)"  Expr=" +4745+GHSERFE;"  Bibref="REF283" />
+  <Parameter Id="G(CBCC_A12,SI:C;0)"  Expr=" +1000000+566.0326*T-85.955678*T*LN(+T)-.007814909*T**2+3.7239E-07*T**3+1688653*T**(-1);" HighT="3000"  Bibref="REF177" />
+  <Parameter Id="G(CBCC_A12,SI:VA;0)"  Expr=" +50208-20.377*T+GHSERSI;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(CBCC_A12,V:C;0)"  Expr=" +10000+GHSERVV+GHSERCC;"  Bibref="REF275" />
+  <Parameter Id="G(CBCC_A12,V:VA;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(CBCC_A12,FE:C,VA;0)"  Expr=" -34671;"  Bibref="REF267" />
+  <Parameter Id="G(CBCC_A12,FE,SI:VA;0)"  Expr=" -153141+46.48*T;"  Bibref="REF42" />
+  <Parameter Id="G(CBCC_A12,FE,SI:VA;1)"  Expr=" -92352;"  Bibref="REF42" />
+  <Parameter Id="G(CBCC_A12,FE,SI:VA;2)"  Expr=" +62240;"  Bibref="REF42" />
+  <Parameter Id="G(CBCC_A12,FE,V:VA;0)"  Expr=" -10000;"  Bibref="REF275" />
+  <Parameter Id="G(CEMENTITE,CR:C;0)"  Expr=" +3*GHSERCR+GHSERCC-48000-9.2888*T;"  Bibref="REF322" />
+  <Parameter Id="G(CEMENTITE,FE:C;0)"  Expr=" +GFECEM;"  Bibref="REF190" />
+  <Parameter Id="G(CEMENTITE,MO:C;0)"  Expr=" +3*GHSERMO+GHSERCC+77000-57.4*T;"  Bibref="REF104" />
+  <Parameter Id="G(CEMENTITE,V:C;0)"  Expr=" -156971+601.922*T-100.438*T*LN(+T)+765557*T**(-1);"  Bibref="REF275" />
+  <Parameter Id="G(CEMENTITE,CR,FE:C;0)"  Expr=" +25278-17.5*T;"  Bibref="REF322" />
+  <Parameter Id="G(CEMENTITE,CR,MO:C;0)"  Expr=" +40000;"  Bibref="REF316" />
+  <Parameter Id="G(CEMENTITE,CR,V:C;0)"  Expr=" -29622-8.0892*T;"  Bibref="REF324" />
+  <Parameter Id="G(CEMENTITE,CR,V:C;1)"  Expr=" -5160-7.5711*T;"  Bibref="REF324" />
+  <Parameter Id="G(CEMENTITE,FE,V:C;0)"  Expr=" -45873-12.414*T;"  Bibref="REF270" />
+  <Parameter Id="G(CHI_A12,CR:CR:CR;0)"  Expr=" +48*GCRFCC+10*GHSERCR+109000+123*T;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,CR:CR:FE;0)"  Expr=" +24*GCRFCC+10*GHSERCR+24*GFEFCC+500000;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,CR:CR:MO;0)"  Expr=" +24*GCRFCC+10*GHSERCR+24*GMOFCC+500000;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,CR:MO:CR;0)"  Expr=" +24*GCRFCC+10*GHSERMO+24*GCRFCC-26000;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,CR:MO:FE;0)"  Expr=" +24*GCRFCC+10*GHSERMO+24*GFEFCC+500000;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,CR:MO:MO;0)"  Expr=" +24*GCRFCC+10*GHSERMO+24*GMOFCC+500000;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,FE:CR:CR;0)"  Expr=" +24*GFEFCC+10*GHSERCR+24*GCRFCC+18300-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(CHI_A12,FE:CR:FE;0)"  Expr=" +48*GFEFCC+10*GHSERCR+57300-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(CHI_A12,FE:CR:MO;0)"  Expr=" +24*GFEFCC+10*GHSERCR+24*GMOFCC+100000;"  Bibref="REF115" />
+  <Parameter Id="G(CHI_A12,FE:MO:CR;0)"  Expr=" +24*GFEFCC+10*GHSERMO+24*GCRFCC+32555-385*T;"  Bibref="REF213" />
+  <Parameter Id="G(CHI_A12,FE:MO:FE;0)"  Expr=" +48*GFEFCC+10*GHSERMO+305210-270*T;"  Bibref="REF115" />
+  <Parameter Id="G(CHI_A12,FE:MO:MO;0)"  Expr=" +24*GFEFCC+10*GHSERMO+24*GMOFCC+97300-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(CR1SI1,CR:SI;0)"  Expr=" -79041.68+311.75228*T-51.62865*T*LN(+T)-.00447355*T**2+391330*T**(-1);"  Bibref="REF90" />
+  <Parameter Id="G(CR2VC2,CR:V:C;0)"  Expr=" -105987-38.2069*T+2*GHSERCR+GHSERVV+2*GHSERCC;"  Bibref="REF324" />
+  <Parameter Id="G(CR3SI,CR:CR;0)"  Expr=" +17008.82+4*T+4*GHSERCR;"  Bibref="REF90" />
+  <Parameter Id="G(CR3SI,CR:SI;0)"  Expr=" -125456.6+4*T+3*GHSERCR+GHSERSI;"  Bibref="REF90" />
+  <Parameter Id="G(CR3SI,SI:CR;0)"  Expr=" +167008.8+4*T+GHSERCR+3*GHSERSI;"  Bibref="REF90" />
+  <Parameter Id="G(CR3SI,SI:SI;0)"  Expr=" +24543.3+4*T+4*GHSERSI;"  Bibref="REF90" />
+  <Parameter Id="G(CR5SI3,CR:SI;0)"  Expr=" -318953.76+1067.49776*T-182.57818*T*LN(+T)-.02391968*T**2-2.31728E-06*T**3;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,CR:CR;0)"  Expr=" +10000+10*T+3*GHSERCR;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,CR:SI;0)"  Expr=" -96793.65+333.25242*T-57.85575*T*LN(+T)-.01322769*T**2-4.3203E-07*T**3;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,SI:CR;0)"  Expr=" +150000-1*T+2*GHSERCR+GHSERSI;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,SI:SI;0)"  Expr=" +77711.85-15.05638*T+3*GHSERSI;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,CR:CR,SI;0)"  Expr=" -57532.96+11.37201*T;"  Bibref="REF90" />
+  <Parameter Id="G(CRSI2,SI:CR,SI;0)"  Expr=" -57532.96+11.37201*T;"  Bibref="REF90" />
+  <Parameter Id="G(CUB_A13,CR:C;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(CUB_A13,CR:VA;0)"  Expr=" +15899+0.6276*T+GHSERCR;"  Bibref="REF283" />
+  <Parameter Id="G(CUB_A13,FE:C;0)"  Expr=" +90000+GHSERFE+GHSERCC;"  Bibref="REF267" />
+  <Parameter Id="G(CUB_A13,FE:VA;0)"  Expr=" +3745+GHSERFE;"  Bibref="REF283" />
+  <Parameter Id="G(CUB_A13,SI:C;0)"  Expr=" +1000000+566.0326*T-85.955678*T*LN(+T)-.007814909*T**2+3.7239E-07*T**3+1688653*T**(-1);" HighT="3000"  Bibref="REF177" />
+  <Parameter Id="G(CUB_A13,SI:VA;0)"  Expr=" +47279-20.377*T+GHSERSI;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(CUB_A13,V:C;0)"  Expr=" +10000+GHSERVV+GHSERCC;"  Bibref="REF275" />
+  <Parameter Id="G(CUB_A13,V:VA;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(CUB_A13,FE:C,VA;0)"  Expr=" -34671;"  Bibref="REF267" />
+  <Parameter Id="G(CUB_A13,FE,SI:VA;0)"  Expr=" -153141+46.48*T;"  Bibref="REF42" />
+  <Parameter Id="G(CUB_A13,FE,SI:VA;1)"  Expr=" -92352;"  Bibref="REF42" />
+  <Parameter Id="G(CUB_A13,FE,SI:VA;2)"  Expr=" +62240;"  Bibref="REF42" />
+  <Parameter Id="G(CUB_A13,FE,V:VA;0)"  Expr=" -10000;"  Bibref="REF275" />
+  <Parameter Id="G(DIAMOND_A4,C;0)"  Expr=" -16359.441+175.61*T-24.31*T*LN(+T)-.0004723*T**2+2698000*T**(-1)-261000000*T**(-2)+1.11E+10*T**(-3)+GPCDIA;"  Bibref="REF283" />
+  <Parameter Id="G(DIAMOND_A4,SI;0)"  Expr=" +GHSERSI;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(FCC_A1,CR:C;0)"  Expr=" +GHSERCR+GHSERCC+1200-1.94*T;"  Bibref="REF322" />
+  <Parameter Id="G(FCC_A1,CR:VA;0)"  Expr=" +GCRFCC+GPCRBCC;"  Bibref="REF281" />
+  <Parameter Id="TC(FCC_A1,CR:VA;0)"  Expr=" -1109;"  Bibref="REF281" />
+  <Parameter Id="BMAG(FCC_A1,CR:VA;0)"  Expr=" -2.46;"  Bibref="REF281" />
+  <Parameter Id="G(FCC_A1,FE:C;0)"  Expr=" +77207-15.877*T+GFEFCC+GHSERCC+GPCFCC;"  Bibref="REF190" />
+  <Parameter Id="TC(FCC_A1,FE:C;0)"  Expr=" -201;"  Bibref="REF190" />
+  <Parameter Id="BMAG(FCC_A1,FE:C;0)"  Expr=" -2.1;"  Bibref="REF190" />
+  <Parameter Id="G(FCC_A1,FE:VA;0)"  Expr=" +GFEFCC+GPFEFCC;"  Bibref="REF283" />
+  <Parameter Id="TC(FCC_A1,FE:VA;0)"  Expr=" -201;"  Bibref="REF281" />
+  <Parameter Id="BMAG(FCC_A1,FE:VA;0)"  Expr=" -2.1;"  Bibref="REF281" />
+  <Parameter Id="G(FCC_A1,MO:C;0)"  Expr=" -7500-8.3*T-750000*T**(-1)+GHSERMO+GHSERCC;"  Bibref="REF104" />
+  <Parameter Id="G(FCC_A1,MO:VA;0)"  Expr=" +15200+0.63*T+GHSERMO+GPMOBCC;" HighT="5000"  Bibref="REF283" />
+  <Parameter Id="G(FCC_A1,SI:C;0)"  Expr=" +GHSERSI+GHSERCC-20510+38.7*T;"  Bibref="REF98" />
+  <Parameter Id="G(FCC_A1,SI:VA;0)"  Expr=" +51000-21.8*T+GHSERSI;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(FCC_A1,V:C;0)"  Expr=" -117302+262.57*T-41.756*T*LN(+T)-.00557101*T**2+590546*T**(-1);"  Bibref="REF256" />
+  <Parameter Id="G(FCC_A1,V:VA;0)"  Expr=" +7500+1.7*T+GHSERVZ;" HighT="4000"  Bibref="REF283" />
+  <Parameter Id="G(FCC_A1,CR,FE:C;0)"  Expr=" -74319+3.2353*T;"  Bibref="REF322" />
+  <Parameter Id="G(FCC_A1,CR,V:C;0)"  Expr=" +35698-50.0981*T;"  Bibref="REF324" />
+  <Parameter Id="G(FCC_A1,CR:C,VA;0)"  Expr=" -11977+6.8194*T;"  Bibref="REF322" />
+  <Parameter Id="G(FCC_A1,CR,FE:VA;0)"  Expr=" +10833-7.477*T;"  Bibref="REF107" />
+  <Parameter Id="G(FCC_A1,CR,FE:VA;1)"  Expr=" +1410;"  Bibref="REF107" />
+  <Parameter Id="G(FCC_A1,CR,MO:VA;0)"  Expr=" +28890-7.962*T;"  Bibref="REF58" />
+  <Parameter Id="G(FCC_A1,CR,MO:VA;1)"  Expr=" +5974-2.428*T;"  Bibref="REF58" />
+  <Parameter Id="G(FCC_A1,CR,SI:VA;0)"  Expr=" -122850+9.85457*T;"  Bibref="REF58" />
+  <Parameter Id="G(FCC_A1,CR,SI:VA;1)"  Expr=" -49502+13.76967*T;"  Bibref="REF58" />
+  <Parameter Id="G(FCC_A1,CR,V:VA;0)"  Expr=" -9874-2.6964*T;"  Bibref="REF323" />
+  <Parameter Id="G(FCC_A1,CR,V:VA;1)"  Expr=" -1720-2.5237*T;"  Bibref="REF323" />
+  <Parameter Id="G(FCC_A1,FE,MO:C;0)"  Expr=" +6000;"  Bibref="REF113" />
+  <Parameter Id="G(FCC_A1,FE,SI:C;0)"  Expr=" +143220+39.31*T;"  Bibref="REF99" />
+  <Parameter Id="G(FCC_A1,FE,SI:C;1)"  Expr=" -216321;"  Bibref="REF99" />
+  <Parameter Id="G(FCC_A1,FE,V:C;0)"  Expr=" -7645.5-2.069*T;"  Bibref="REF270" />
+  <Parameter Id="G(FCC_A1,FE,V:C;1)"  Expr=" -7645.5-2.069*T;"  Bibref="REF270" />
+  <Parameter Id="G(FCC_A1,FE,V:C,VA;0)"  Expr=" -40000;"  Bibref="REF270" />
+  <Parameter Id="G(FCC_A1,FE:C,VA;0)"  Expr=" -34671;"  Bibref="REF190" />
+  <Parameter Id="G(FCC_A1,FE,MO:VA;0)"  Expr=" +28347-17.691*T;"  Bibref="REF10" />
+  <Parameter Id="G(FCC_A1,FE,SI:VA;0)"  Expr=" -125248+41.116*T;"  Bibref="REF98" />
+  <Parameter Id="G(FCC_A1,FE,SI:VA;1)"  Expr=" -142708;"  Bibref="REF98" />
+  <Parameter Id="G(FCC_A1,FE,SI:VA;2)"  Expr=" +89907;"  Bibref="REF98" />
+  <Parameter Id="G(FCC_A1,FE,V:VA;0)"  Expr=" -15291-4.138*T;"  Bibref="REF269" />
+  <Parameter Id="G(FCC_A1,MO,V:C;0)"  Expr=" -18000;"  Bibref="REF220" />
+  <Parameter Id="G(FCC_A1,MO:C,VA;0)"  Expr=" -41300;"  Bibref="REF104" />
+  <Parameter Id="G(FCC_A1,V:C,VA;0)"  Expr=" -74811+10.201*T;"  Bibref="REF256" />
+  <Parameter Id="G(FCC_A1,V:C,VA;1)"  Expr=" -30394;"  Bibref="REF256" />
+  <Parameter Id="G(FE1SI1,FE:SI;0)"  Expr=" +0.5*GHSERFE+0.5*GHSERSI-36381+2.22*T;"  Bibref="REF98" />
+  <Parameter Id="G(FE2SI,FE:SI;0)"  Expr=" +0.6666667*GHSERFE+0.3333333*GHSERSI-23752-3.54*T;"  Bibref="REF98" />
+  <Parameter Id="G(FE4N,FE:C;0)"  Expr=" +15965+4*GHSERFE+GHSERCC;"  Bibref="REF319" />
+  <Parameter Id="G(FE4N,FE:VA;0)"  Expr=" +4*GFEFCC+10;"  Bibref="REF319" />
+  <Parameter Id="G(FE5SI3,FE:SI;0)"  Expr=" +0.625*GHSERFE+0.375*GHSERSI-30143+0.27*T;"  Bibref="REF98" />
+  <Parameter Id="G(FE8SI2C,FE:SI:C;0)"  Expr=" +8*GHSERFE+2*GHSERSI+GHSERCC-231047+5.566*T;"  Bibref="REF99" />
+  <Parameter Id="G(FECN_CHI,FE:C;0)"  Expr=" -11287.4+1013.78*T-176.412*T*LN(+T)+810869*T**(-1);"  Bibref="REF319" />
+  <Parameter Id="G(FESI2_H,FE:SI;0)"  Expr=" +0.3*GHSERFE+0.7*GHSERSI-19649-0.92*T;"  Bibref="REF98" />
+  <Parameter Id="G(FESI2_L,FE:SI;0)"  Expr=" +0.333333*GHSERFE+0.666667*GHSERSI-27383+3.48*T;"  Bibref="REF98" />
+  <Parameter Id="G(GRAPHITE,C;0)"  Expr=" +GHSERCC+GPCGRA;"  Bibref="REF283" />
+  <Parameter Id="G(HCP_A3,CR:C;0)"  Expr=" +GHSERCR+0.5*GHSERCC-18504+9.4173*T-2.4997*T*LN(+T)+.001386*T**2;"  Bibref="REF322" />
+  <Parameter Id="G(HCP_A3,CR:VA;0)"  Expr=" +4438+GHSERCR+GPCRBCC;"  Bibref="REF283" />
+  <Parameter Id="TC(HCP_A3,CR:VA;0)"  Expr=" -1109;"  Bibref="REF281" />
+  <Parameter Id="BMAG(HCP_A3,CR:VA;0)"  Expr=" -2.46;"  Bibref="REF281" />
+  <Parameter Id="G(HCP_A3,FE:C;0)"  Expr=" +52905-11.9075*T+GFEFCC+0.5*GHSERCC+GPCFCC;"  Bibref="REF190" />
+  <Parameter Id="G(HCP_A3,FE:VA;0)"  Expr=" -3705.78+12.591*T-1.15*T*LN(+T)+.00064*T**2+GHSERFE+GPFEHCP;" HighT="1811" Bibref="REF283" >
+    <Trange Expr="-3957.199+5.24951*T+4.9251E+30*T**(-9)+GHSERFE+GPFEHCP;" />
+  </Parameter>
+  <Parameter Id="G(HCP_A3,MO:C;0)"  Expr=" -24150-3.625*T-163000*T**(-1)+GHSERMO+0.5*GHSERCC;"  Bibref="REF104" />
+  <Parameter Id="G(HCP_A3,MO:VA;0)"  Expr=" +11550+GHSERMO+GPMOBCC;" HighT="5000"  Bibref="REF283" />
+  <Parameter Id="G(HCP_A3,SI:C;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(HCP_A3,SI:VA;0)"  Expr=" +49200-20.8*T+GHSERSI;" HighT="3600"  Bibref="REF283" />
+  <Parameter Id="G(HCP_A3,V:C;0)"  Expr=" -85473+182.441*T-30.551*T*LN(+T)-.00538998*T**2+229029*T**(-1);"  Bibref="REF256" />
+  <Parameter Id="G(HCP_A3,V:VA;0)"  Expr=" +4000+2.4*T+GHSERVZ;" HighT="4000"  Bibref="REF283" />
+  <Parameter Id="G(HCP_A3,CR,FE,MO:C;0)"  Expr=" -57062;"  Bibref="REF316" />
+  <Parameter Id="G(HCP_A3,CR,MO:C;0)"  Expr=" -3905+18.5304*T;"  Bibref="REF316" />
+  <Parameter Id="G(HCP_A3,CR,V:C;0)"  Expr=" +17165-9.9072*T;"  Bibref="REF323" />
+  <Parameter Id="G(HCP_A3,CR:C,VA;0)"  Expr=" +4165;"  Bibref="REF207" />
+  <Parameter Id="G(HCP_A3,CR,FE:VA;0)"  Expr=" +10833-7.477*T;"  Bibref="REF126" />
+  <Parameter Id="G(HCP_A3,CR,MO:VA;0)"  Expr=" +28890-7.962*T;"  Bibref="REF117" />
+  <Parameter Id="G(HCP_A3,CR,MO:VA;1)"  Expr=" +5974-2.428*T;"  Bibref="REF117" />
+  <Parameter Id="G(HCP_A3,CR,V:VA;0)"  Expr=" -9874-2.6964*T;"  Bibref="REF323" />
+  <Parameter Id="G(HCP_A3,CR,V:VA;1)"  Expr=" -1720-2.5237*T;"  Bibref="REF323" />
+  <Parameter Id="G(HCP_A3,FE,MO:C;0)"  Expr=" +13030-33.8*T;"  Bibref="REF113" />
+  <Parameter Id="G(HCP_A3,FE,V:C;0)"  Expr=" -15291-4.138*T;"  Bibref="REF270" />
+  <Parameter Id="G(HCP_A3,FE:C,VA;0)"  Expr=" -22126;"  Bibref="REF319" />
+  <Parameter Id="G(HCP_A3,FE,MO:VA;0)"  Expr=" +28347-17.691*T;"  Bibref="REF10" />
+  <Parameter Id="G(HCP_A3,FE,SI:VA;0)"  Expr=" -123468+41.116*T;"  Bibref="REF42" />
+  <Parameter Id="G(HCP_A3,FE,SI:VA;1)"  Expr=" -142708;"  Bibref="REF42" />
+  <Parameter Id="G(HCP_A3,FE,SI:VA;2)"  Expr=" +89907;"  Bibref="REF42" />
+  <Parameter Id="G(HCP_A3,FE,V:VA;0)"  Expr=" -15291-4.138*T;"  Bibref="REF270" />
+  <Parameter Id="G(HCP_A3,MO:C,VA;0)"  Expr=" +4150;"  Bibref="REF104" />
+  <Parameter Id="G(HCP_A3,V:C,VA;0)"  Expr=" +12430-3.986*T;"  Bibref="REF256" />
+  <Parameter Id="G(KSI_CARBIDE,CR:C;0)"  Expr=" +3*GHSERCR+GHSERCC+114060-47.2519*T;"  Bibref="REF316" />
+  <Parameter Id="G(KSI_CARBIDE,FE:C;0)"  Expr=" +14540+20*T+3*GHSERFE+GHSERCC;"  Bibref="REF113" />
+  <Parameter Id="G(KSI_CARBIDE,MO:C;0)"  Expr=" +167009-33*T+3*GHSERMO+GHSERCC;"  Bibref="REF113" />
+  <Parameter Id="G(KSI_CARBIDE,CR,FE:C;0)"  Expr=" -139900;"  Bibref="REF316" />
+  <Parameter Id="G(KSI_CARBIDE,CR,MO:C;0)"  Expr=" -348033;"  Bibref="REF316" />
+  <Parameter Id="G(KSI_CARBIDE,FE,MO:C;0)"  Expr=" -380000;"  Bibref="REF113" />
+  <Parameter Id="G(LAVES_PHASE,CR:MO;0)"  Expr=" +2*GCRFCC+GHSERMO-8000-6*T;"  Bibref="REF214" />
+  <Parameter Id="G(LAVES_PHASE,FE:MO;0)"  Expr=" -10798-0.132*T+2*GFEFCC+GHSERMO;"  Bibref="REF10" />
+  <Parameter Id="G(M23C6,CR:CR:C;0)"  Expr=" +GCRM23C6;"  Bibref="REF102" />
+  <Parameter Id="G(M23C6,CR:FE:C;0)"  Expr=" +0.8695652*GCRM23C6+0.1304348*GFEM23C6;"  Bibref="REF102" />
+  <Parameter Id="G(M23C6,CR:MO:C;0)"  Expr=" +20*GHSERCR+3*GHSERMO+6*GHSERCC-439117-50.0535*T;"  Bibref="REF316" />
+  <Parameter Id="G(M23C6,CR:V:C;0)"  Expr=" +0.869565*GCRM23C6+0.130435*GVM23C6;"  Bibref="REF323" />
+  <Parameter Id="G(M23C6,FE:CR:C;0)"  Expr=" +0.1304348*GCRM23C6+0.8695652*GFEM23C6;"  Bibref="REF102" />
+  <Parameter Id="G(M23C6,FE:FE:C;0)"  Expr=" +GFEM23C6;"  Bibref="REF102" />
+  <Parameter Id="G(M23C6,FE:MO:C;0)"  Expr=" +20*GHSERFE+3*GHSERMO+6*GHSERCC-76351-5.095*T;"  Bibref="REF316" />
+  <Parameter Id="G(M23C6,FE:V:C;0)"  Expr=" +0.869565*GFEM23C6+0.130435*GVM23C6;"  Bibref="REF323" />
+  <Parameter Id="G(M23C6,V:CR:C;0)"  Expr=" +0.869565*GVM23C6+0.130435*GCRM23C6;"  Bibref="REF323" />
+  <Parameter Id="G(M23C6,V:FE:C;0)"  Expr=" +0.869565*GVM23C6+0.130435*GFEM23C6;"  Bibref="REF323" />
+  <Parameter Id="G(M23C6,V:MO:C;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(M23C6,V:V:C;0)"  Expr=" +GVM23C6;"  Bibref="REF323" />
+  <Parameter Id="G(M23C6,CR,FE:CR:C;0)"  Expr=" -205342+141.6667*T;"  Bibref="REF322" />
+  <Parameter Id="G(M23C6,CR,FE,V:CR:C;0)"  Expr=" -1499585;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,V:CR:C;0)"  Expr=" -385502;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,FE:FE:C;0)"  Expr=" -205342+141.6667*T;"  Bibref="REF322" />
+  <Parameter Id="G(M23C6,CR,FE,V:FE:C;0)"  Expr=" -1499585;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,V:FE:C;0)"  Expr=" -385502;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,FE:MO:C;0)"  Expr=" -177850+153.905*T;"  Bibref="REF316" />
+  <Parameter Id="G(M23C6,CR,FE:V:C;0)"  Expr=" -205342+141.6667*T;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,FE,V:V:C;0)"  Expr=" -1499585;"  Bibref="REF324" />
+  <Parameter Id="G(M23C6,CR,V:V:C;0)"  Expr=" -385502;"  Bibref="REF324" />
+  <Parameter Id="G(M3C2,CR:C;0)"  Expr=" +GCRM3C2;"  Bibref="REF322" />
+  <Parameter Id="G(M3C2,MO:C;0)"  Expr=" +3*GHSERMO+2*GHSERCC+27183;"  Bibref="REF316" />
+  <Parameter Id="G(M3C2,V:C;0)"  Expr=" -222500+16.6545*T+3*GHSERVV+2*GHSERCC;"  Bibref="REF324" />
+  <Parameter Id="G(M3C2,CR,MO:C;0)"  Expr=" +40000;"  Bibref="REF316" />
+  <Parameter Id="G(M3C2,CR,V:C;0)"  Expr=" +21072;"  Bibref="REF324" />
+  <Parameter Id="G(M3SI,FE:SI;0)"  Expr=" +3*GHSERFE+GHSERSI-94274-3.56*T;"  Bibref="REF42" />
+  <Parameter Id="G(M5C2,FE:C;0)"  Expr=" +5*GHSERFE+2*GHSERCC+54852-33.7518*T;"  Bibref="REF322" />
+  <Parameter Id="G(M5C2,V:C;0)"  Expr=" -307123.3+1059.7*T-175.66*T*LN(+T)+1453274*T**(-1);"  Bibref="REF275" />
+  <Parameter Id="G(M6C,FE:MO:CR:C;0)"  Expr=" +2*GHSERFE+2*GHSERCR+2*GHSERMO+GHSERCC-25298-54.8698*T;"  Bibref="REF316" />
+  <Parameter Id="G(M6C,FE:MO:FE:C;0)"  Expr=" +4*GHSERFE+2*GHSERMO+GHSERCC+77705-101.5*T;"  Bibref="REF113" />
+  <Parameter Id="G(M6C,FE:MO:MO:C;0)"  Expr=" +2*GHSERFE+4*GHSERMO+GHSERCC-122410+30.25*T;"  Bibref="REF113" />
+  <Parameter Id="G(M6C,FE:MO:V:C;0)"  Expr=" +2*GHSERFE+2*GHSERMO+2*GHSERVV+GHSERCC-173000;"  Bibref="REF220" />
+  <Parameter Id="G(M6C,FE:MO:FE,MO:C;0)"  Expr=" -37700;"  Bibref="REF113" />
+  <Parameter Id="G(M7C3,CR:C;0)"  Expr=" +GCRM7C3;"  Bibref="REF322" />
+  <Parameter Id="G(M7C3,FE:C;0)"  Expr=" +7*GHSERFE+3*GHSERCC+75000-48.2168*T;"  Bibref="REF322" />
+  <Parameter Id="G(M7C3,MO:C;0)"  Expr=" +7*GHSERMO+3*GHSERCC-140415+24.24*T;"  Bibref="REF316" />
+  <Parameter Id="G(M7C3,V:C;0)"  Expr=" -454245+1518.48*T-250.981*T*LN(+T)+2148691*T**(-1);"  Bibref="REF324" />
+  <Parameter Id="G(M7C3,CR,FE:C;0)"  Expr=" -4520-10*T;"  Bibref="REF322" />
+  <Parameter Id="G(M7C3,CR,FE,V:C;0)"  Expr=" -250158;"  Bibref="REF324" />
+  <Parameter Id="G(M7C3,CR,MO:C;0)"  Expr=" +165280;"  Bibref="REF316" />
+  <Parameter Id="G(M7C3,CR,V:C;0)"  Expr=" -110271;"  Bibref="REF324" />
+  <Parameter Id="G(MC_ETA,MO:C;0)"  Expr=" -9100-5.35*T-750000*T**(-1)+GHSERMO+GHSERCC;"  Bibref="REF113" />
+  <Parameter Id="G(MC_ETA,MO:VA;0)"  Expr=" +GHSERMO+15200+0.63*T;"  Bibref="REF113" />
+  <Parameter Id="G(MC_ETA,MO:C,VA;0)"  Expr=" -59500;"  Bibref="REF104" />
+  <Parameter Id="G(MC_SHP,MO:C;0)"  Expr=" -32983+2.5*T+GHSERMO+GHSERCC;"  Bibref="REF104" />
+  <Parameter Id="G(MONI_DELTA,CR:CR:MO;0)"  Expr=" +24*GCRFCC+20*GHSERCR+12*GHSERMO+50000;"  Bibref="REF133" />
+  <Parameter Id="G(MONI_DELTA,CR:FE:MO;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(MONI_DELTA,CR:MO:MO;0)"  Expr=" +24*GCRFCC+32*GHSERMO+100000;"  Bibref="REF133" />
+  <Parameter Id="G(MONI_DELTA,FE:CR:MO;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(MONI_DELTA,FE:FE:MO;0)"  Expr=" +24*GFEFCC+20*GHSERFE+12*GHSERMO+100000;"  Bibref="REF132" />
+  <Parameter Id="G(MONI_DELTA,FE:MO:MO;0)"  Expr=" +24*GFEFCC+32*GHSERMO+100000;"  Bibref="REF132" />
+  <Parameter Id="G(MU_PHASE,CR:MO:CR;0)"  Expr=" +7*GCRFCC+2*GHSERMO+4*GHSERCR+130000-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(MU_PHASE,CR:MO:FE;0)"  Expr=" +7*GCRFCC+2*GHSERMO+4*GHSERFE+130000-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(MU_PHASE,CR:MO:MO;0)"  Expr=" +7*GCRFCC+6*GHSERMO+130000-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(MU_PHASE,FE:MO:CR;0)"  Expr=" +7*GFEFCC+2*GHSERMO+4*GHSERCR+130000-100*T;"  Bibref="REF115" />
+  <Parameter Id="G(MU_PHASE,FE:MO:FE;0)"  Expr=" +39475-6.032*T+7*GFEFCC+2*GHSERMO+4*GHSERFE+GPMU1;"  Bibref="REF10" />
+  <Parameter Id="G(MU_PHASE,FE:MO:MO;0)"  Expr=" -46663-5.891*T+7*GFEFCC+6*GHSERMO+GPMU2;"  Bibref="REF10" />
+  <Parameter Id="G(MU_PHASE,CR,FE:MO:MO;0)"  Expr=" -45000;"  Bibref="REF115" />
+  <Parameter Id="G(P_PHASE,CR:CR:MO;0)"  Expr=" +24*GCRFCC+20*GHSERCR+12*GHSERMO+252300-100*T;"  Bibref="REF133" />
+  <Parameter Id="G(P_PHASE,CR:FE:MO;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(P_PHASE,CR:MO:MO;0)"  Expr=" +24*GCRFCC+32*GHSERMO+95573-200*T;"  Bibref="REF133" />
+  <Parameter Id="G(P_PHASE,FE:CR:MO;0)"  Expr=" +UN_ASS;" HighT="300"  Bibref="REF0" />
+  <Parameter Id="G(P_PHASE,FE:FE:MO;0)"  Expr=" +24*GFEFCC+20*GHSERFE+12*GHSERMO+111361;"  Bibref="REF132" />
+  <Parameter Id="G(P_PHASE,FE:MO:MO;0)"  Expr=" +24*GFEFCC+32*GHSERMO+362525-332.7*T;"  Bibref="REF132" />
+  <Parameter Id="G(R_PHASE,CR:MO:CR;0)"  Expr=" +27*GCRFCC+14*GHSERMO+12*GHSERCR-20000;"  Bibref="REF115" />
+  <Parameter Id="G(R_PHASE,CR:MO:FE;0)"  Expr=" +27*GCRFCC+14*GHSERMO+12*GHSERFE+645260-620*T;"  Bibref="REF115" />
+  <Parameter Id="G(R_PHASE,CR:MO:MO;0)"  Expr=" +27*GCRFCC+26*GHSERMO-20000;"  Bibref="REF115" />
+  <Parameter Id="G(R_PHASE,FE:MO:CR;0)"  Expr=" +27*GFEFCC+14*GHSERMO+12*GHSERCR+600260-620*T;"  Bibref="REF115" />
+  <Parameter Id="G(R_PHASE,FE:MO:FE;0)"  Expr=" -77487-50.486*T+27*GFEFCC+14*GHSERMO+12*GHSERFE+GPR1;"  Bibref="REF10" />
+  <Parameter Id="G(R_PHASE,FE:MO:MO;0)"  Expr=" +313474-289.472*T+27*GFEFCC+26*GHSERMO+GPR2;"  Bibref="REF10" />
+  <Parameter Id="G(SIC,SI:C;0)"  Expr=" -85572.2636+173.200518*T-25.856*T*LN(+T)-.02106825*T**2+3.2153E-06*T**3+438415*T**(-1);" HighT="700" Bibref="REF286" >
+    <Trange Expr="-95145.9018+300.345769*T-45.093*T*LN(+T)-.00366815*T**2+2.19983333E-07*T**3+1341065*T**(-1);" HighT="2100" />
+    <Trange Expr="-105007.971+360.308813*T-53.073*T*LN(+T)-.00074525*T**2+1.73166667E-08*T**3+3693345*T**(-1);" HighT="4000" />
+  </Parameter>
+  <Parameter Id="G(SIGMA,FE:CR:CR;0)"  Expr=" +8*GFEFCC+22*GHSERCR+92300-95.96*T+GPSIG1;"  Bibref="REF107" />
+  <Parameter Id="G(SIGMA,FE:CR:FE;0)"  Expr=" +8*GFEFCC+4*GHSERCR+18*GHSERFE+117300-95.96*T+GPSIG2;"  Bibref="REF107" />
+  <Parameter Id="G(SIGMA,FE:CR:MO;0)"  Expr=" +8*GFEFCC+4*GHSERCR+18*GHSERMO+312580-260*T;"  Bibref="REF115" />
+  <Parameter Id="G(SIGMA,FE:CR:V;0)"  Expr=" -245761-67.3294*T+8*GFEFCC+4*GHSERCR+18*GHSERVV;"  Bibref="REF323" />
+  <Parameter Id="G(SIGMA,FE:MO:CR;0)"  Expr=" +8*GFEFCC+4*GHSERMO+18*GHSERCR+488480-360*T;"  Bibref="REF115" />
+  <Parameter Id="G(SIGMA,FE:MO:FE;0)"  Expr=" -1813-27.272*T+8*GFEFCC+18*GHSERFE+4*GHSERMO;"  Bibref="REF10" />
+  <Parameter Id="G(SIGMA,FE:MO:MO;0)"  Expr=" +83326-69.618*T+8*GFEFCC+22*GHSERMO;"  Bibref="REF10" />
+  <Parameter Id="G(SIGMA,FE:MO:V;0)"  Expr=" +8*GFEFCC+4*GHSERMO+18*GHSERVV;"  Bibref="REF136" />
+  <Parameter Id="G(SIGMA,FE:V:CR;0)"  Expr=" +155735-89.5976*T+8*GFEFCC+4*GHSERVV+18*GHSERCR;"  Bibref="REF323" />
+  <Parameter Id="G(SIGMA,FE:V:FE;0)"  Expr=" +8*GFEFCC+4*GHSERVV+18*GHSERFE-157961+60.729*T;"  Bibref="REF269" />
+  <Parameter Id="G(SIGMA,FE:V:MO;0)"  Expr=" +8*GFEFCC+4*GHSERVV+18*GHSERMO;"  Bibref="REF136" />
+  <Parameter Id="G(SIGMA,FE:V:V;0)"  Expr=" +8*GFEFCC+22*GHSERVV-205321-60.967*T;"  Bibref="REF269" />
+  <Parameter Id="G(SIGMA,FE:CR:CR,MO;0)"  Expr=" -148000;"  Bibref="REF115" />
+  <Parameter Id="G(SIGMA,FE:CR:FE,MO;0)"  Expr=" +570000;"  Bibref="REF115" />
+  <Parameter Id="G(SIGMA,FE:CR:FE,V;0)"  Expr=" -235158;"  Bibref="REF323" />
+  <Parameter Id="G(SIGMA,FE:MO:CR,MO;0)"  Expr=" +121000;"  Bibref="REF115" />
+  <Parameter Id="G(SIGMA,FE:MO:FE,MO;0)"  Expr=" +222909;"  Bibref="REF10" />
+  <Parameter Id="G(SIGMA,FE:V:FE,V;0)"  Expr=" -305784;"  Bibref="REF269" />
+  <Parameter Id="G(V3C2,FE:C;0)"  Expr=" +7250+741.566*T-125.833*T*LN(+T)+779485*T**(-1);"  Bibref="REF275" />
+  <Parameter Id="G(V3C2,V:C;0)"  Expr=" -260341+16.897*T+3*GHSERVV+2*GHSERCC;"  Bibref="REF256" />
+  <TPfun Id="R"     Expr="8.31451;" />
+  <TPfun Id="RTLNP" Expr="R*T*LN(1.0E-5*P);" />
+  <TPfun Id="GHSERCC" Expr=" -17368.441+170.73*T-24.3*T*LN(+T)-.0004723*T**2+2562600*T**(-1)-264300000*T**(-2)+1.2E+10*T**(-3);" /> 
+  <TPfun Id="GPCLIQ" Expr=" +YCLIQ*EXP(+ZCLIQ);" /> 
+  <TPfun Id="GHSERCR" Expr=" -8856.94+157.48*T-26.908*T*LN(+T)+.00189435*T**2-1.47721E-06*T**3+139250*T**(-1);" HighT="2180" >
+    <Trange Expr="-34869.344+344.18*T-50*T*LN(+T)-2.88526E+32*T**(-9);" /> 
+  </TPfun>
+  <TPfun Id="GPCRLIQ" Expr=" +YCRLIQ*EXP(+ZCRLIQ);" /> 
+  <TPfun Id="GFELIQ" Expr=" +12040.17-6.55843*T-3.6751551E-21*T**7+GHSERFE;" HighT="1811" >
+    <Trange Expr="-10839.7+291.302*T-46*T*LN(+T);" /> 
+  </TPfun>
+  <TPfun Id="GPFELIQ" Expr=" +YFELIQ*EXP(+ZFELIQ);" /> 
+  <TPfun Id="GHSERMO" Expr=" -7746.302+131.9197*T-23.56414*T*LN(+T)-.003443396*T**2+5.66283E-07*T**3+65812*T**(-1)-1.30927E-10*T**4;" HighT="2896" >
+    <Trange Expr="-30556.41+283.559746*T-42.63829*T*LN(+T)-4.849315E+33*T**(-9);" HighT="5000" /> 
+  </TPfun>
+  <TPfun Id="GPMOLIQ" Expr=" +YMOLIQ*EXP(+ZMOLIQ);" /> 
+  <TPfun Id="GHSERSI" Expr=" -8162.609+137.227259*T-22.8317533*T*LN(+T)-.001912904*T**2-3.552E-09*T**3+176667*T**(-1);" HighT="1687" >
+    <Trange Expr="-9457.642+167.271767*T-27.196*T*LN(+T)-4.20369E+30*T**(-9);" HighT="3600" /> 
+  </TPfun>
+  <TPfun Id="GHSERVV" Expr=" -7930.43+133.346053*T-24.134*T*LN(+T)-.003098*T**2+1.2175E-07*T**3+69460*T**(-1);" HighT="790" >
+    <Trange Expr="-7967.842+143.291093*T-25.9*T*LN(+T)+6.25E-05*T**2-6.8E-07*T**3;" HighT="2183" />
+    <Trange Expr="-41689.864+321.140783*T-47.43*T*LN(+T)+6.44389E+31*T**(-9);" HighT="4000" /> 
+  </TPfun>
+  <TPfun Id="GPCRBCC" Expr=" +YCRBCC*EXP(+ZCRBCC);" /> 
+  <TPfun Id="GPCGRA" Expr=" +YCGRA*EXP(+ZCGRA);" /> 
+  <TPfun Id="GHSERFE" Expr=" +1225.7+124.134*T-23.5143*T*LN(+T)-.00439752*T**2-5.8927E-08*T**3+77359*T**(-1);" HighT="1811" >
+    <Trange Expr="-25383.581+299.31255*T-46*T*LN(+T)+2.29603E+31*T**(-9);" /> 
+  </TPfun>
+  <TPfun Id="GPFEBCC" Expr=" +YFEBCC*EXP(+ZFEBCC);" /> 
+  <TPfun Id="GSIBCC" Expr=" +47000-22.5*T+GHSERSI;" /> 
+  <TPfun Id="GPMOBCC" Expr=" +YMOBCC*EXP(+ZMOBCC);" /> 
+  <TPfun Id="L0BCC" Expr=" -27809+11.62*T;" /> 
+  <TPfun Id="FESIW1" Expr=" +1260*R;" /> 
+  <TPfun Id="L1BCC" Expr=" -11544;" /> 
+  <TPfun Id="L2BCC" Expr=" +3890;" /> 
+  <TPfun Id="ETCFESI" Expr=" +63;" /> 
+  <TPfun Id="UN_ASS" Expr=" 0;" HighT="300" /> 
+  <TPfun Id="GFECEM" Expr=" -10745+706.04*T-120.6*T*LN(+T)+GPCEM1;" /> 
+  <TPfun Id="GCRFCC" Expr=" +7284+0.163*T+GHSERCR;" /> 
+  <TPfun Id="GFEFCC" Expr=" -1462.4+8.282*T-1.15*T*LN(+T)+.00064*T**2+GHSERFE;" HighT="1811" >
+    <Trange Expr="-27098.266+300.25256*T-46*T*LN(+T)+2.78854E+31*T**(-9);" /> 
+  </TPfun>
+  <TPfun Id="GMOFCC" Expr=" +15200+0.63*T+GHSERMO;" /> 
+  <TPfun Id="GPCDIA" Expr=" +YCDIA*EXP(+ZCDIA);" /> 
+  <TPfun Id="GPCFCC" Expr=" +YCFCC*EXP(+ZFEFCC);" /> 
+  <TPfun Id="GPFEFCC" Expr=" +YFEFCC*EXP(+ZFEFCC);" /> 
+  <TPfun Id="GHSERVZ" Expr=" -7930.43+133.346053*T-24.134*T*LN(+T)-.003098*T**2+1.2175E-07*T**3+69460*T**(-1);" HighT="790" >
+    <Trange Expr="-7967.842+143.291093*T-25.9*T*LN(+T)+6.25E-05*T**2-6.8E-07*T**3;" HighT="4000" />
+    <Trange Expr="-41689.864+321.140783*T-47.43*T*LN(+T)+6.44389E+31*T**(-9);" /> 
+  </TPfun>
+  <TPfun Id="GPFEHCP" Expr=" +YFEHCP*EXP(+ZFEHCP);" /> 
+  <TPfun Id="GCRM23C6" Expr=" -521983+3622.24*T-620.965*T*LN(+T)-0.126431*T**2;" /> 
+  <TPfun Id="GFEM23C6" Expr=" +7.666667*GFECEM-1.666667*GHSERCC+66920-40*T;" /> 
+  <TPfun Id="GVM23C6" Expr=" -990367+4330.63*T-728.829*T*LN(+T)+5003425*T**(-1);" /> 
+  <TPfun Id="GCRM3C2" Expr=" -100823.8+530.66989*T-89.6694*T*LN(+T)-.0301188*T**2;" /> 
+  <TPfun Id="GCRM7C3" Expr=" -201690+1103.128*T-190.177*T*LN(+T)-.0578207*T**2;" /> 
+  <TPfun Id="GPMU1" Expr=" +8.72E-05*P;" /> 
+  <TPfun Id="GPMU2" Expr=" +.000104*P;" /> 
+  <TPfun Id="GPR1" Expr=" +.000381*P;" /> 
+  <TPfun Id="GPR2" Expr=" +.000433*P;" /> 
+  <TPfun Id="GPSIG1" Expr=" +.000109*P;" /> 
+  <TPfun Id="GPSIG2" Expr=" +.0001117*P;" /> 
+  <TPfun Id="YCLIQ" Expr=" +VCLIQ*EXP(-ECLIQ);" /> 
+  <TPfun Id="ZCLIQ" Expr=" +LN(+XCLIQ);" /> 
+  <TPfun Id="YCRLIQ" Expr=" +VCRLIQ*EXP(-ECRLIQ);" /> 
+  <TPfun Id="ZCRLIQ" Expr=" +LN(+XCRLIQ);" /> 
+  <TPfun Id="YFELIQ" Expr=" +VFELIQ*EXP(-EFELIQ);" /> 
+  <TPfun Id="ZFELIQ" Expr=" +LN(+XFELIQ);" /> 
+  <TPfun Id="YMOLIQ" Expr=" +VMOLIQ*EXP(-EMOLIQ);" /> 
+  <TPfun Id="ZMOLIQ" Expr=" +LN(+XMOLIQ);" /> 
+  <TPfun Id="YCRBCC" Expr=" +VCRBCC*EXP(-ECRBCC);" /> 
+  <TPfun Id="ZCRBCC" Expr=" +LN(+XCRBCC);" /> 
+  <TPfun Id="YCGRA" Expr=" +VCGRA*EXP(-ECGRA);" /> 
+  <TPfun Id="ZCGRA" Expr=" +LN(+XCGRA);" /> 
+  <TPfun Id="YFEBCC" Expr=" +VFEBCC*EXP(-EFEBCC);" /> 
+  <TPfun Id="ZFEBCC" Expr=" +LN(+XFEBCC);" /> 
+  <TPfun Id="YMOBCC" Expr=" +VMOBCC*EXP(-EMOBCC);" /> 
+  <TPfun Id="ZMOBCC" Expr=" +LN(+XMOBCC);" /> 
+  <TPfun Id="GPCEM1" Expr=" +VCEM1*P;" /> 
+  <TPfun Id="YCDIA" Expr=" +VCDIA*EXP(-ECDIA);" /> 
+  <TPfun Id="ZCDIA" Expr=" +LN(+XCDIA);" /> 
+  <TPfun Id="YCFCC" Expr=" +VCFCC*EXP(-EFEFCC);" /> 
+  <TPfun Id="ZFEFCC" Expr=" +LN(+XFEFCC);" /> 
+  <TPfun Id="YFEFCC" Expr=" +VFEFCC*EXP(-EFEFCC);" /> 
+  <TPfun Id="YFEHCP" Expr=" +VFEHCP*EXP(-EFEHCP);" /> 
+  <TPfun Id="ZFEHCP" Expr=" +LN(+XFEHCP);" /> 
+  <TPfun Id="VCLIQ" Expr=" +7.626E-06*EXP(+ACLIQ);" /> 
+  <TPfun Id="ECLIQ" Expr=" +LN(+CCLIQ);" /> 
+  <TPfun Id="XCLIQ" Expr=" +EXP(+0.5*DCLIQ)-1;" /> 
+  <TPfun Id="VCRLIQ" Expr=" +7.653E-06*EXP(+ACRLIQ);" /> 
+  <TPfun Id="ECRLIQ" Expr=" +LN(+CCRLIQ);" /> 
+  <TPfun Id="XCRLIQ" Expr=" +EXP(+0.8*DCRLIQ)-1;" /> 
+  <TPfun Id="VFELIQ" Expr=" +6.46677E-06*EXP(+AFELIQ);" /> 
+  <TPfun Id="EFELIQ" Expr=" +LN(+CFELIQ);" /> 
+  <TPfun Id="XFELIQ" Expr=" +EXP(+0.8484467*DFELIQ)-1;" /> 
+  <TPfun Id="VMOLIQ" Expr=" +9.75079E-06*EXP(+AMOLIQ);" /> 
+  <TPfun Id="EMOLIQ" Expr=" +LN(+CMOLIQ);" /> 
+  <TPfun Id="XMOLIQ" Expr=" +EXP(+0.6923076*DMOBCC)-1;" /> 
+  <TPfun Id="VCRBCC" Expr=" +7.188E-06*EXP(+ACRBCC);" /> 
+  <TPfun Id="ECRBCC" Expr=" +LN(+CCRBCC);" /> 
+  <TPfun Id="XCRBCC" Expr=" +EXP(+0.8*DCRBCC)-1;" /> 
+  <TPfun Id="VCGRA" Expr=" +5.259E-06*EXP(+ACGRA);" /> 
+  <TPfun Id="ECGRA" Expr=" +LN(+CCGRA);" /> 
+  <TPfun Id="XCGRA" Expr=" +EXP(+0.9166667*DCGRA)-1;" /> 
+  <TPfun Id="VFEBCC" Expr=" +7.042095E-06*EXP(+AFEBCC);" /> 
+  <TPfun Id="EFEBCC" Expr=" +LN(+CFEBCC);" /> 
+  <TPfun Id="XFEBCC" Expr=" +EXP(+0.7874195*DFEBCC)-1;" /> 
+  <TPfun Id="VMOBCC" Expr=" +9.34372E-06*EXP(+AMOBCC);" /> 
+  <TPfun Id="EMOBCC" Expr=" +LN(+CMOBCC);" /> 
+  <TPfun Id="XMOBCC" Expr=" +EXP(+0.6923076*DMOBCC)-1;" /> 
+  <TPfun Id="VCEM1" Expr=" +2.339E-05*EXP(+ACEM1);" /> 
+  <TPfun Id="VCDIA" Expr=" +3.412E-06*EXP(+ACDIA);" /> 
+  <TPfun Id="ECDIA" Expr=" +LN(+CCDIA);" /> 
+  <TPfun Id="XCDIA" Expr=" +EXP(+0.8*DCDIA)-1;" /> 
+  <TPfun Id="VCFCC" Expr=" +1.031E-05*EXP(+ACFCC);" /> 
+  <TPfun Id="EFEFCC" Expr=" +LN(+CFEFCC);" /> 
+  <TPfun Id="XFEFCC" Expr=" +EXP(+0.8064454*DFEFCC)-1;" /> 
+  <TPfun Id="VFEFCC" Expr=" +6.688726E-06*EXP(+AFEFCC);" /> 
+  <TPfun Id="VFEHCP" Expr=" +6.59121E-06*EXP(+AFEHCP);" /> 
+  <TPfun Id="EFEHCP" Expr=" +LN(+CFEHCP);" /> 
+  <TPfun Id="XFEHCP" Expr=" +EXP(+0.8064454*DFEHCP)-1;" /> 
+  <TPfun Id="ACLIQ" Expr=" +2.32E-05*T+2.85E-09*T**2;" /> 
+  <TPfun Id="CCLIQ" Expr=" +1.6E-10;" /> 
+  <TPfun Id="DCLIQ" Expr=" +LN(+BCLIQ);" /> 
+  <TPfun Id="ACRLIQ" Expr=" +1.7E-05*T+9.2E-09*T**2;" /> 
+  <TPfun Id="CCRLIQ" Expr=" +3.72E-11;" /> 
+  <TPfun Id="DCRLIQ" Expr=" +LN(+BCRLIQ);" /> 
+  <TPfun Id="AFELIQ" Expr=" +.0001135*T;" /> 
+  <TPfun Id="CFELIQ" Expr=" +4.22534787E-12+2.71569924E-14*T;" /> 
+  <TPfun Id="DFELIQ" Expr=" +LN(+BFELIQ);" /> 
+  <TPfun Id="AMOLIQ" Expr=" +1.4378E-05*T+2.33031E-10*T**2+1.14687E-12*T**3;" /> 
+  <TPfun Id="CMOLIQ" Expr=" +7.88107E-12+3.375E-16*T+8.775E-20*T**2;" /> 
+  <TPfun Id="DMOBCC" Expr=" +LN(+BMOBCC);" /> 
+  <TPfun Id="ACRBCC" Expr=" +1.7E-05*T+9.2E-09*T**2;" /> 
+  <TPfun Id="CCRBCC" Expr=" +2.08E-11;" /> 
+  <TPfun Id="DCRBCC" Expr=" +LN(+BCRBCC);" /> 
+  <TPfun Id="ACGRA" Expr=" +2.32E-05*T+2.85E-09*T**2;" /> 
+  <TPfun Id="CCGRA" Expr=" +3.3E-10;" /> 
+  <TPfun Id="DCGRA" Expr=" +LN(+BCGRA);" /> 
+  <TPfun Id="AFEBCC" Expr=" +2.3987E-05*T+1.2845E-08*T**2;" /> 
+  <TPfun Id="CFEBCC" Expr=" +2.20949565E-11+2.41329523E-16*T;" /> 
+  <TPfun Id="DFEBCC" Expr=" +LN(+BFEBCC);" /> 
+  <TPfun Id="AMOBCC" Expr=" +1.4378E-05*T+2.33031E-10*T**2+1.14687E-12*T**3;" /> 
+  <TPfun Id="CMOBCC" Expr=" +7.88107E-12+3.375E-16*T+8.775E-20*T**2;" /> 
+  <TPfun Id="ACEM1" Expr=" -1.36E-05*T+4E-08*T**2;" /> 
+  <TPfun Id="ACDIA" Expr=" +2.43E-06*T+5E-09*T**2;" /> 
+  <TPfun Id="CCDIA" Expr=" +6.8E-12;" /> 
+  <TPfun Id="DCDIA" Expr=" +LN(+BCDIA);" /> 
+  <TPfun Id="ACFCC" Expr=" +.000144*T;" /> 
+  <TPfun Id="CFEFCC" Expr=" +2.62285341E-11+2.71455808E-16*T;" /> 
+  <TPfun Id="DFEFCC" Expr=" +LN(+BFEFCC);" /> 
+  <TPfun Id="AFEFCC" Expr=" +7.3097E-05*T;" /> 
+  <TPfun Id="AFEHCP" Expr=" +7.3646E-05*T;" /> 
+  <TPfun Id="CFEHCP" Expr=" +2.62285341E-11+2.71455808E-16*T;" /> 
+  <TPfun Id="DFEHCP" Expr=" +LN(+BFEHCP);" /> 
+  <TPfun Id="BCLIQ" Expr=" +1+3.2E-10*P;" /> 
+  <TPfun Id="BCRLIQ" Expr=" +1+4.65E-11*P;" /> 
+  <TPfun Id="BFELIQ" Expr=" +1+4.98009787E-12*P+3.20078924E-14*T*P;" /> 
+  <TPfun Id="BMOBCC" Expr=" +1+1.13837E-11*P+4.875E-16*T*P+1.2675E-19*T**2*P;" /> 
+  <TPfun Id="BCRBCC" Expr=" +1+2.6E-11*P;" /> 
+  <TPfun Id="BCGRA" Expr=" +1+3.6E-10*P;" /> 
+  <TPfun Id="BFEBCC" Expr=" +1+2.80599565E-11*P+3.06481523E-16*T*P;" /> 
+  <TPfun Id="BCDIA" Expr=" +1+8.5E-12*P;" /> 
+  <TPfun Id="BFEFCC" Expr=" +1+3.25236341E-11*P+3.36607808E-16*T*P;" /> 
+  <TPfun Id="BFEHCP" Expr=" +1+3.25236341E-11*P+3.36607808E-16*T*P;" /> 
+  <Bibliography>
+    <Bibitem Id="REF283" Text="Alan Dinsdale, SGTE Data for Pure Elements, Calphad Vol 15(1991) p 317-425, also in NPL Report DMA(A)195 Rev. August 1990" /> 
+    <Bibitem Id="REF101" Text="J-O Andersson, Calphad Vol 11 (1987) p 271-276, TRITA 0314; C-CR" /> 
+    <Bibitem Id="REF322" Text="Byeong-Joo Lee, unpublished revision (1991); C-Cr-Fe-Ni" /> 
+    <Bibitem Id="REF324" Text="Byeong-Joo Lee, TRITA-MAC 475 (1991), C-Cr-Fe-V" /> 
+    <Bibitem Id="REF190" Text="P. Gustafson, Scan. J. Metall. vol 14, (1985) p 259-267 TRITA 0237 (1984); C-FE" /> 
+    <Bibitem Id="REF99" Text="J. Lacaze and B. Sundman, Met. Trans A, Vol 22A (1991) pp 2211-2223; C-Fe-Si" /> 
+    <Bibitem Id="REF270" Text="W. Huang, TRITA-MAC 432 (1990); C-Fe-V" /> 
+    <Bibitem Id="REF113" Text="J-O Andersson, Calphad Vol 12 (1988), p 9-23 TRITA 0321 (1986); C-FE-MO" /> 
+    <Bibitem Id="REF104" Text="J-O Andersson, Calphad Vol 12 (1988) p 1-8 TRITA 0317 (1986); C -MO" /> 
+    <Bibitem Id="REF256" Text="W. Huang, TRITA-MAC 431 (1990); C-V" /> 
+    <Bibitem Id="REF107" Text="J-O Andersson, B. Sundman, CALPHAD Vol 11, (1987), p 83-92 TRITA 0270 (1986); CR-FE" /> 
+    <Bibitem Id="REF323" Text="Byeong-Joo Lee, TRITA-MAC 474 (1991), Cr-Fe-V" /> 
+    <Bibitem Id="REF123" Text="K. Frisk, Report D 60, KTH, (1984); CR-MO" /> 
+    <Bibitem Id="REF90" Text="I Ansara, unpublished work (1991); Cr-Si" /> 
+    <Bibitem Id="REF10" Text="A. Fernandez Guillermet, CALPHAD Vol 6 (1982), p 127-140 (sigma phase revised 1986), TRITA-MAC 200 (1982); FE-MO" /> 
+    <Bibitem Id="REF269" Text="W. Huang, TRITA-MAC 432 (Rev 1989,1990); FE-V" /> 
+    <Bibitem Id="REF98" Text="J. Lacaze and B. Sundman, provisional; Fe-Si" /> 
+    <Bibitem Id="REF281" Text="Alan Dinsdale, SGTE Data for Pure Elements, NPL Report DMA(A)195 September 1989" /> 
+    <Bibitem Id="REF102" Text="J-O Andersson, Met. Trans A, Vol 19A, (1988) p 627-636 TRITA 0207 (1986); C-CR-FE" /> 
+    <Bibitem Id="REF325" Text="Byeong-Joo Lee, unpublished revision (1991), C-Cr-Fe-Mo-Ni" /> 
+    <Bibitem Id="REF111" Text="J-O Andersson, CALPHAD Vol 7, (1983), p 305-315 (parameters revised 1986 due to new decription of V) TRITA 0201 (1982); FE-V" /> 
+    <Bibitem Id="REF0" Text="*** Not set by database or user" /> 
+    <Bibitem Id="REF267" Text="W. Huang, Metall. Trans. Vol 21A(1990) p 2115-2123, TRITA-MAC 411 (Rev 1989); C-FE-MN" /> 
+    <Bibitem Id="REF177" Text="NPL, unpublished work (1989); C-Mn-Si" /> 
+    <Bibitem Id="REF275" Text="W. Huang, TRITA-MAC 441 (1990), Fe-Mn-V-C *" /> 
+    <Bibitem Id="REF42" Text="Annika Forsberg and John ]gren, TRITA-MAC 483 (1992); Fe-Mn-Si" /> 
+    <Bibitem Id="REF316" Text="Caian Qui, Trita-MAC 482 (1992) Revision ; C-Cr-Fe-Mo" /> 
+    <Bibitem Id="REF213" Text="P. Gustafson, TRITA-MAC 342, (1987); CR-FE-W" /> 
+    <Bibitem Id="REF115" Text="J-O Andersson, Met Trans A, Vol 19A, (1988) p 1385-1394 TRITA 0322 (1986); CR-FE-MO" /> 
+    <Bibitem Id="REF220" Text="P Gustafson, Inst. Met. Res. (Sweden) (1990); Estimations of C-CR-FE-V, C-CR-FE-MO-V-W, FE-N-W, FE-MN-N, FE-N-SI, CR-N-V, C-CR -N, FE-MO-N, CR-N-W, CR-TI-N" /> 
+    <Bibitem Id="REF58" Text="B. Sundman, TEST" /> 
+    <Bibitem Id="REF319" Text="H. Du and M. Hillert, revision; C-Fe-N" /> 
+    <Bibitem Id="REF207" Text="P. Gustafson, Metall. Trans. 19A(1988) p 2547-2554, TRITA-MAC 348, (1987); C-CR-FE-W" /> 
+    <Bibitem Id="REF126" Text="K. Frisk, Metall. Trans. Vol 21A (1990) p 2477-2488, TRITA 0409 (1989); CR-FE-N" /> 
+    <Bibitem Id="REF117" Text="J-O Andersson, TRITA-MAC 323 (1986); C-CR-FE-MO" /> 
+    <Bibitem Id="REF214" Text="P. Gustafson, TRITA-MAC 354 (1987); C-Cr-Fe-Mo-W" /> 
+    <Bibitem Id="REF133" Text="K. Frisk, TRITA-MAC 429 (1990); CR-MO-NI" /> 
+    <Bibitem Id="REF132" Text="K. Frisk, TRITA-MAC 428 (1990); FE-MO-NI" /> 
+    <Bibitem Id="REF286" Text="SGTE Substance database, AUG 1989." /> 
+    <Bibitem Id="REF136" Text="Unassessed parameter, linear combination of unary data. (MU, SIGMA)" /> 
+    <Bibitem Id="Default" Text="U.N. Known" /> 
+  </Bibliography>
+</XTDB>

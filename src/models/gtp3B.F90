@@ -8602,28 +8602,14 @@
       do ee=1,nspel
          ielno(ee)=splista(loksp)%ellinks(ee)
          if(ielno(ee).eq.0) then
-! TEMPORARY SKIP MQMQA species with vacancies
-            write(*,*)'3B Warning quad with vacancies ingnored: ',trim(quadname)
-            if(ntot.eq.2) then
-               if(nfnnq.gt.0) nfnnq=nfnnq-1
-            else
-               if(nsnnq.gt.0) nsnnq=nsnnq-1
-            endif
-            mqmqa_data%nconst=mqmqa_data%nconst-1
-            partial_quad=.FALSE.
-            goto 100
-! TEMPORARY TREATMENT OF VA ALONE IN A SUBLATTICE
-! ielno(ee)=0 indicate Va, try setting its stoichiometry to zero !!!
-!           write(*,'(a,4i3)')'3B Vacancy removed from totstoi:',kp,ee,ielno(ee)
+! Claude 2026.12.02: Va allowed as anion (Bi-Na metallic liquid, Cao 2014).
+! ielno(ee)=0 is Va.  Va has no mass, it gets stoichiometry zero and it is
+! not added to the elements of the quad (see "cycle elstoi" below).
+! The Va is still a constituent in the anion sublattice with its charge
+! and coordination numbers, exactly like an anion such as Cl.
+! (Before 2026.12.02 quads with Va were skipped here.)
             vazero=vazero-splista(loksp)%stoichiometry(ee)
             stoi(ee)=zero
-! must be tested
-            write(*,*)'3B Warning quad with vacancies ',&
-                 'in a sublattice may not work: ',trim(splista(loksp)%symbol)
-! maybe here use mqmqa_data%quadsp to indicate vacancy??
-! NOTE species indices changes as we add new species
-! This does not work if there are real species on same sublattice as Va
-! maybe just ignore Va in sum of stoichiometries?
          else
             stoi(ee)=splista(loksp)%stoichiometry(ee)
          endif
@@ -8637,6 +8623,8 @@
               trim(cation1),'" has two elements, calculations may fail'
       endif
       elstoi: do jp=1,nspel
+! Claude 2026.12.02: Va (element index 0) is not an element of the quad
+         if(ielno(jp).eq.0) cycle elstoi
          notnew: do ee=1,nel
             if(ielno(jp).eq.jelno(ee)) then
 ! debug info

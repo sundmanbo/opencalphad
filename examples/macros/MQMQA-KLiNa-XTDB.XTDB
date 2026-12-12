@@ -1,0 +1,100 @@
+<XTDB Version="0.1.14" Software="OpenCalphad  7.006" Date="2026-12-12" >
+  <Defaults LowT="298.15" HighT="6000" Bibref="U.N. Known" Elements="VA /-" />
+  <DatabaseInfo Info="Written by SAVE XTDB in OpenCalphad" />
+  <Element Id="K" Refstate="SER" Mass="3.909830E+01" H298="0.000000E+00" S298="0.000000E+00" />
+  <Element Id="CL" Refstate="SER" Mass="3.545300E+01" H298="0.000000E+00" S298="0.000000E+00" />
+  <Element Id="NA" Refstate="SER" Mass="2.298977E+01" H298="0.000000E+00" S298="0.000000E+00" />
+  <Element Id="LI" Refstate="SER" Mass="6.941000E+00" H298="0.000000E+00" S298="0.000000E+00" />
+  <Species Id="VA" Stoichiometry="VA" />
+  <Species Id="K" Stoichiometry="K" />
+  <Species Id="CL" Stoichiometry="CL" />
+  <Species Id="NA" Stoichiometry="NA" />
+  <Species Id="LI" Stoichiometry="LI" />
+  <Species Id="LI2" Stoichiometry="LI2" />
+  <Species Id="NA2" Stoichiometry="NA2" />
+  <Species Id="CL2" Stoichiometry="CL2" />
+  <Species Id="K/CL" MQMQA="K/CL 6 6 6" />
+  <Species Id="LI/CL" MQMQA="LI/CL 6 6 2.4" />
+  <Species Id="NA/CL" MQMQA="NA/CL 6 6 6" />
+  <Species Id="KLI/CL" MQMQA="K,LI/CL 6 6 6" />
+  <Species Id="KNA/CL" MQMQA="K,NA/CL 6 6 6" />
+  <Species Id="LINA/CL" MQMQA="LI,NA/CL 6 6 6" />
+  <Phase Id="GAS" Configuration="IDEAL" State="G" >
+    <Sublattices NumberOf="1" Multiplicities="1" >
+      <Constituents Sublattice="1" List="CL CL2 K LI LI2 NA NA2" />
+    </Sublattices>
+  </Phase>
+  <Phase Id="MSCL" Configuration="MQMQA" State="L" >
+    <Sublattices NumberOf="1" Multiplicities="1" >
+      <Constituents Sublattice="1" List="K/CL-Q KLI/CL-Q KNA/CL-Q LI/CL-Q LINA/CL-Q NA/CL-Q" />
+    </Sublattices>
+  </Phase>
+  <!-- all phases written -->
+  <Parameter Id="G(GAS,CL;0)"  Expr=" +118817.66+15.344053*T-26.529359*T*LN(+T)+.00155137*T**2-1125.57178*LN(+T);" HighT="600" Bibref="REF" >
+    <Trange Expr="+74669.613+6.4674603*T-24.066568*T*LN(+T)+876684.08*T**(-1)+9269.50802*LN(+T)+.0182117207*SSQRT-1128.62181*SQRT;" HighT="6000" />
+    <Trange Expr="+117615.62-28.262343*T-20.862165*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,CL2;0)"  Expr=" +12809.016-120.39923*T-20.680767*T*LN(+T)-158356.65*T**(-1)-0.25474356*SSQRT+2365.04488*SQRT-8299.37036*LN(+T);" HighT="1600" Bibref="REF" >
+    <Trange Expr="+13434169-55196.104*T+6062.5675*T*LN(+T)+0.18893144*T**2-4.8495258E-07*T**3-257064830*T**(-1)-100.313697*SSQRT+952147.588*SQRT-3941479.63*LN(+T);" HighT="3800" />
+    <Trange Expr="+29413795-19700.928*T+1734.5976*T*LN(+T)-1409830200*T**(-1)-8.20206439*SSQRT+692726.84*SQRT-6110513.94*LN(+T);" HighT="6000" />
+    <Trange Expr="-1966.4755+27.523865*T-37.570456*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,K;0)"  Expr=" +82842.351-21.656797*T-20.707963*T*LN(+T)-3.8389855E-05*T**2-2958.0913*T**(-1);" HighT="1900" Bibref="REF" >
+    <Trange Expr="+5829013.2-7458.7726*T+648.43594*T*LN(+T)-.018862244*T**2-163610860*T**(-1)-1384080.5*LN(+T)+215405.48*SQRT;" HighT="4300" />
+    <Trange Expr="+332018.9-747.00303*T+65.78716*T*LN(+T)-.012648195*T**2+2.5884967E-07*T**3-132318600*T**(-1);" HighT="6000" />
+    <Trange Expr="+12117.592+134.01291*T-37.430685*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,LI;0)"  Expr=" +153102.34+0.44231499*T-20.787056*T*LN(+T);" HighT="1620.12" Bibref="REF" >
+    <Trange Expr="+704356.84-1239.6229*T+94.929451*T*LN(+T)-.0046167194*T**2-9695628.1*T**(-1)-151806.27*LN(+T)+30118.824*SQRT;" HighT="4500" />
+    <Trange Expr="-17979272+6025.3128*T-496.94347*T*LN(+T)+1122943400*T**(-1)+3461832.1*LN(+T)-303007.26*SQRT;" HighT="6000" />
+    <Trange Expr="+94241.509+120.76838*T-33.578016*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,LI2;0)"  Expr=" +193595.11-6.1697457*T-28.847036*T*LN(+T)-.0066320592*T**2+8.9639079E-07*T**3+206021.52*T**(-1)+2507.68903*LN(+T);" HighT="1100" Bibref="REF" >
+    <Trange Expr="+7302669.5-14216.417*T+1284.1377*T*LN(+T)-.047858983*T**2-145305080*T**(-1)-1895556.69*LN(+T)+358298.504*SQRT;" HighT="2900" />
+    <Trange Expr="-96198995+84504.993*T-7368.303*T*LN(+T)+0.12824513*T**2+3378345000*T**(-1)+21605926.3*LN(+T)-2850619.93*SQRT;" HighT="4700" />
+    <Trange Expr="-25387968+1027.6318*T-89.382663*T*LN(+T)+3092640000*T**(-1)+3979378.76*LN(+T)-163785.218*SQRT;" HighT="6000" />
+    <Trange Expr="+162011.57+186.92282*T-52.184607*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,NA;0)"  Expr=" +101102.1-14.438273*T-20.787864*T*LN(+T);" HighT="2000" Bibref="REF" >
+    <Trange Expr="+3131288.2-3825.0799*T+320.90449*T*LN(+T)-.0091316746*T**2-87067690*T**(-1)-726550.4*LN(+T)+111786.76*SQRT;" HighT="4000" />
+    <Trange Expr="-20275279+7061.1982*T-580.64366*T*LN(+T)+1196585000*T**(-1)+3929424.2*LN(+T)-351684.7*SQRT;" HighT="6000" />
+    <Trange Expr="+37334.395+110.6992*T-34.01326*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(GAS,NA2;0)"  Expr=" -27904.508+1274.256*T-166.84841*T*LN(+T)+.013235251*T**2+1510882.9*T**(-1)+60564.8419*LN(+T)-20065.8907*SQRT;" HighT="1700" Bibref="REF" >
+    <Trange Expr="+41398029-79483.033*T+7383.7074*T*LN(+T)-0.35427992*T**2+6.8985756E-06*T**3-943386500*T**(-1)-10772099*LN(+T)+1981928.26*SQRT;" HighT="4400" />
+    <Trange Expr="+20823692-8556.1559*T+637.08979*T*LN(+T)-648297560*T**(-1)-4248696.2*LN(+T)+421151.16*SQRT;" HighT="6000" />
+    <Trange Expr="+82848.07+137.37412*T-50.07023*T*LN(+T);" />
+  </Parameter>
+  <Parameter Id="G(MSCL,K/CL-Q;0)"  Expr=" +0.33333333*GLIQKCL;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,KLI/CL-Q;0)"  Expr=" -2442.3+0.55*T;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,KNA/CL-Q;0)"  Expr=" -347.5;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,LI/CL-Q;0)"  Expr=" +0.33333333*GLIQLICL;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,LINA/CL-Q;0)"  Expr=" -781+0.1*T;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,NA/CL-Q;0)"  Expr=" +0.33333333*GLIQNACL;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,K/CL-Q,KLI/CL-Q,LI/CL-Q;G,1,0,0)"  Expr=" +LKLI10;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,K/CL-Q,KLI/CL-Q,LI/CL-Q;G,0,1,0)"  Expr=" +LKLI01;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,K/CL-Q,KNA/CL-Q,LI/CL-Q,NA/CL-Q;G,0,0,1)"  Expr=" +LKLINA001;"  Bibref="REF" />
+  <Parameter Id="G(MSCL,K/CL-Q,KNA/CL-Q,NA/CL-Q;G,0,1,0)"  Expr=" +LKNA01;"  Bibref="REF" />
+  <TPfun Id="R"     Expr="8.31451;" />
+  <TPfun Id="RTLNP" Expr="R*T*LN(1.0E-5*P);" />
+  <TPfun Id="SQRT" Expr=" +EXP(+HALFLNT);" /> 
+  <TPfun Id="SSQRT" Expr=" +EXP(+ONE5LNT);" /> 
+  <TPfun Id="GLIQKCL" Expr=" -443767.73+406.39757*T-73.59656*T*LN(+T);" HighT="2500.1" /> 
+  <TPfun Id="GLIQLICL" Expr=" -417234.47+422.38942*T-73.3832*T*LN(+T)+.0047363*T**2;" HighT="2000.1" >
+    <Trange Expr="-398287.38+278.38066*T-54.437053*T*LN(+T);" HighT="2000.1" /> 
+  </TPfun>
+  <TPfun Id="GLIQNACL" Expr=" -417806.54+442.50914*T-77.7638*T*LN(+T)+.0037656*T**2;" HighT="1500" >
+    <Trange Expr="-410049.44+363.85856*T-66.944*T*LN(+T);" HighT="2000" /> 
+  </TPfun>
+  <TPfun Id="LKLI10" Expr=" 0;" /> 
+  <TPfun Id="LKLI01" Expr=" 0;" /> 
+  <TPfun Id="LKLINA001" Expr=" 0;" /> 
+  <TPfun Id="LKNA01" Expr=" 0;" /> 
+  <TPfun Id="HALFLNT" Expr=" +0.5*LNT;" /> 
+  <TPfun Id="ONE5LNT" Expr=" +1.5*LNT;" /> 
+  <TPfun Id="LNT" Expr=" +LN(+T);" /> 
+  <Bibliography>
+    <Bibitem Id="REF" Text="Automatic conversion with tdbConvert-20251202 from /media/ndupin/DATA/Nath/factsage/2025/python/dat/MSTDB-TC_V4.0_Chlorides_No_Func.dat" /> 
+    <Bibitem Id="Default" Text="U.N. Known" /> 
+  </Bibliography>
+</XTDB>

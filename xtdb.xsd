@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XTDB 0.1.15 schema: formal definition of the XTDB database format.
+  Written by Claude 2026-12-09 from what OC7 reads (gtp3EY.F90) and
+  writes (gtp3EX.F90).  Background: Sundman et al., Calphad 90 (2025) 102849.
+
+  Check a file with the program xmllint, options noout and schema:
+    xmllint (two minus)noout (two minus)schema xtdb.xsd file.XTDB
+
+  Design choices (see xtdb-v018.tex):
+  - the tags directly inside <XTDB> may come in any order and any number,
+    as the OC reader accepts them in any order;
+  - attribute names are checked strictly, so a misspelt attribute is
+    reported;
+  - most values are text; numbers (Mass, LowT, HighT ...) are checked as
+    numbers; expressions (Expr) are not checked here;
+  - tag and attribute names are case sensitive (XML rule), but the
+    values naming elements, species and phases are case insensitive:
+    Fe, FE and fe are the same element.  This is a rule for readers and
+    cannot be checked by the schema.
+  - reserved tags (Parameter2, Volume, EEC, UnarySystems, BinarySystem,
+    TernarySystem) are kept for future use; OC ignores them.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified" version="0.1.15">
+
+  <!-- ============================================================ -->
+  <!-- Root elements                                                 -->
+  <!-- ============================================================ -->
+
+  <xs:element name="XTDB">
+    <xs:annotation><xs:documentation>
+      Root of a database file.  Version is the XTDB format version.
+    </xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:group ref="TopLevel" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:attribute name="Version"   type="xs:token"  use="required"/>
+      <xs:attribute name="Software"  type="xs:string"/>
+      <xs:attribute name="Date"      type="xs:string"/>
+      <xs:attribute name="Signature" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="Appendix">
+    <xs:annotation><xs:documentation>
+      Root of an extra file named in AppendXTDB.  Same content as XTDB.
+    </xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:group ref="TopLevel" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="TopLevel">
+    <xs:choice>
+      <xs:element name="Defaults"      type="DefaultsType"/>
+      <xs:element name="DatabaseInfo"  type="DatabaseInfoType"/>
+      <xs:element name="AppendXTDB"    type="AppendXTDBType"/>
+      <xs:element name="Element"       type="ElementType"/>
+      <xs:element name="Species"       type="SpeciesType"/>
+      <xs:element name="TPfun"         type="TPfunType"/>
+      <xs:element name="Phase"         type="PhaseType"/>
+      <xs:element name="Parameter"     type="ParameterType"/>
+      <xs:element name="TernaryGroups" type="TernaryGroupsType"/>
+      <xs:element name="Bibliography"  type="BibliographyType"/>
+      <xs:element name="Models"        type="ModelsType"/>
+      <!-- Parameter2 reserved, not used by OC -->
+      <xs:element name="Parameter2"    type="Parameter2Type"/>
+      <xs:element name="UnarySystems"  type="SystemType"/>
+      <xs:element name="BinarySystem"  type="SystemType"/>
+      <xs:element name="TernarySystem" type="SystemType"/>
+    </xs:choice>
+  </xs:group>
+
+  <!-- ============================================================ -->
+  <!-- Simple value types                                            -->
+  <!-- ============================================================ -->
+
+  <xs:simpleType name="YesNo">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[YyNn]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NumberList">
+    <xs:list itemType="xs:double"/>
+  </xs:simpleType>
+
+  <!-- ============================================================ -->
+  <!-- File information and defaults                                 -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="DefaultsType">
+    <xs:attribute name="LowT"          type="xs:double"/>
+    <xs:attribute name="HighT"         type="xs:double"/>
+    <xs:attribute name="Bibref"        type="xs:string"/>
+    <xs:attribute name="Elements"      type="xs:string"/>
+    <xs:attribute name="DefaultModels" type="xs:string"/>
+    <xs:attribute name="EEC"           type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="DatabaseInfoType">
+    <xs:attribute name="Info"      type="xs:string"/>
+    <xs:attribute name="Software"  type="xs:string"/>
+    <xs:attribute name="Date"      type="xs:string"/>
+    <xs:attribute name="Signature" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="AppendXTDBType">
+    <xs:annotation><xs:documentation>
+      File names of extra XTDB files with Models, Parameters, TPfuns or
+      Bibliography.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Models"        type="xs:string"/>
+    <xs:attribute name="Parameters"    type="xs:string"/>
+    <xs:attribute name="TPfuns"        type="xs:string"/>
+    <xs:attribute name="Bibliography"  type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Elements, species, functions                                  -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="ElementType">
+    <xs:attribute name="Id"       type="xs:token"  use="required"/>
+    <xs:attribute name="Refstate" type="xs:token"/>
+    <xs:attribute name="Mass"     type="xs:double"/>
+    <xs:attribute name="H298"     type="xs:double"/>
+    <xs:attribute name="S298"     type="xs:double"/>
+  </xs:complexType>
+
+  <xs:complexType name="SpeciesType">
+    <xs:annotation><xs:documentation>
+      A species.  For an MQMQA quadruplet the MQMQA attribute holds the
+      same text as the TDB SPECIES line: the quad name followed by the
+      coordination numbers Z (and for an FNN pair two extra numbers).
+      UNIQUAC is under development.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Id"            type="xs:token"  use="required"/>
+    <xs:attribute name="Stoichiometry" type="xs:string"/>
+    <xs:attribute name="MQMQA"         type="xs:string"/>
+    <xs:attribute name="UNIQUAC"       type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="TPfunType">
+    <xs:sequence>
+      <xs:element name="Trange" type="TrangeType" minOccurs="0"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Id"    type="xs:token"  use="required"/>
+    <xs:attribute name="LowT"  type="xs:double"/>
+    <xs:attribute name="Expr"  type="xs:string" use="required"/>
+    <xs:attribute name="HighT" type="xs:double"/>
+  </xs:complexType>
+
+  <xs:complexType name="TrangeType">
+    <xs:annotation><xs:documentation>
+      The next temperature range of a TPfun or Parameter: it starts at the
+      HighT of the previous range.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Expr"  type="xs:string" use="required"/>
+    <xs:attribute name="HighT" type="xs:double"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Phases                                                        -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="PhaseType">
+    <xs:annotation><xs:documentation>
+      Configuration: CEF, IDEAL, I2SL, MQMQA (UNIQUAC under development).
+      State: G gas, L liquid, S solid (default).
+    </xs:documentation></xs:annotation>
+    <!-- CrystalStructure may be repeated, before or after Sublattices -->
+    <xs:sequence>
+      <xs:element name="CrystalStructure" type="CrystalStructureType"
+                  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Sublattices"      type="SublatticesType"/>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="CrystalStructure" type="CrystalStructureType"/>
+        <xs:element name="AmendPhase"       type="AmendPhaseType"/>
+        <xs:element name="DisorderedPart"   type="DisorderedPartType"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="Id"            type="xs:token" use="required"/>
+    <xs:attribute name="Configuration" type="xs:token"/>
+    <xs:attribute name="State"         type="xs:token"/>
+  </xs:complexType>
+
+  <xs:complexType name="SublatticesType">
+    <xs:sequence>
+      <xs:element name="Constituents" type="ConstituentsType"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="NumberOf"        type="xs:positiveInteger"
+                  use="required"/>
+    <xs:attribute name="Multiplicities"  type="NumberList" use="required"/>
+    <xs:attribute name="WyckoffPosition" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="ConstituentsType">
+    <xs:attribute name="Sublattice" type="xs:positiveInteger"
+                  use="required"/>
+    <xs:attribute name="List"       type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="CrystalStructureType">
+    <xs:attribute name="Prototype"       type="xs:string"/>
+    <xs:attribute name="PearsonSymbol"   type="xs:string"/>
+    <xs:attribute name="SpaceGroup"      type="xs:string"/>
+    <xs:attribute name="Strukturbericht" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="AmendPhaseType">
+    <xs:annotation><xs:documentation>
+      Models: short model identifiers separated by spaces, e.g.
+      "IHJBCC BCC4PERM".  Known: IHJBCC, IHJREST, IHJQX, GEIN, LIQ2STATE,
+      FCC4PERM, BCC4PERM.  Model (singular) is an old spelling.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Models"      type="xs:string"/>
+    <xs:attribute name="Model"       type="xs:string"/>
+    <xs:attribute name="Permutation" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="DisorderedPartType">
+    <xs:annotation><xs:documentation>
+      Sum: number of sublattices summed into the disordered part.
+      Subtract="Y": the ordered part is calculated also as disordered and
+      subtracted, so the ordered part is zero when the phase is disordered.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Disordered" type="xs:token"/>
+    <xs:attribute name="Sum"        type="xs:positiveInteger"/>
+    <xs:attribute name="Subtract"   type="YesNo"/>
+  </xs:complexType>
+
+  <xs:complexType name="TernaryGroupsType">
+    <xs:annotation><xs:documentation>
+      Ternary extrapolation for an MQMQA phase, same syntax as the TDB
+      TYPE_DEFINITION ... TERNARY GROUPS and EXCEPTIONS.
+    </xs:documentation></xs:annotation>
+    <xs:attribute name="Phase"      type="xs:token"  use="required"/>
+    <xs:attribute name="Groups"     type="xs:string" use="required"/>
+    <xs:attribute name="Exceptions" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Parameters                                                    -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="ParameterType">
+    <xs:annotation><xs:documentation>
+      Id as in TDB, e.g. G(BCC_A2,FE:C;0) or for MQMQA
+      G(MSCL,K/CL-Q,KMG/CL-Q,MG/CL-Q;G,1,0,0).
+    </xs:documentation></xs:annotation>
+    <xs:sequence>
+      <xs:element name="Trange" type="TrangeType" minOccurs="0"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Id"     type="xs:string" use="required"/>
+    <xs:attribute name="LowT"   type="xs:double"/>
+    <xs:attribute name="Expr"   type="xs:string" use="required"/>
+    <xs:attribute name="HighT"  type="xs:double"/>
+    <xs:attribute name="Bibref" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Bibliography                                                  -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="BibliographyType">
+    <xs:sequence>
+      <xs:element name="Bibitem" type="BibitemType" minOccurs="0"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="BibitemType">
+    <xs:attribute name="Id"   type="xs:string" use="required"/>
+    <xs:attribute name="Text" type="xs:string"/>
+    <xs:attribute name="Date" type="xs:string"/>
+    <xs:attribute name="Sign" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Model descriptions (normally in an AppendXTDB file)           -->
+  <!-- Read but not used by OC.                                      -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="ModelsType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Magnetic"     type="ModelType"/>
+      <xs:element name="Einstein"     type="ModelType"/>
+      <xs:element name="Liquid2state" type="ModelType"/>
+      <xs:element name="Volume"       type="ModelType"/>
+      <xs:element name="EEC"          type="ModelType"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ModelType" mixed="true">
+    <!-- mixed: a description of the model may be written inside the tag -->
+    <xs:attribute name="Id"     type="xs:token" use="required"/>
+    <xs:attribute name="MPID"   type="xs:token"/>
+    <xs:attribute name="MPID1"  type="xs:token"/>
+    <xs:attribute name="MPID2"  type="xs:token"/>
+    <xs:attribute name="MPID3"  type="xs:token"/>
+    <xs:attribute name="Bibref" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ============================================================ -->
+  <!-- Reserved tags, not used by OC                                 -->
+  <!-- ============================================================ -->
+
+  <xs:complexType name="Parameter2Type">
+    <xs:sequence>
+      <xs:element name="Trange" type="TrangeType" minOccurs="0"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Id"     type="xs:string"/>
+    <xs:attribute name="MPID"   type="xs:token"/>
+    <xs:attribute name="Phase"  type="xs:token"/>
+    <xs:attribute name="LowT"   type="xs:double"/>
+    <xs:attribute name="Expr"   type="xs:string"/>
+    <xs:attribute name="HighT"  type="xs:double"/>
+    <xs:attribute name="Bibref" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="SystemType">
+    <!-- encloses the Parameter tags of an assessed system -->
+    <xs:sequence>
+      <xs:element name="Parameter" type="ParameterType" minOccurs="0"
+                  maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="Element" type="xs:string"/>
+    <xs:attribute name="Species" type="xs:string"/>
+    <xs:attribute name="Bibref"  type="xs:string"/>
+    <xs:attribute name="CalcDia" type="xs:string"/>
+  </xs:complexType>
+
+</xs:schema>

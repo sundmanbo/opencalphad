@@ -30,13 +30,14 @@ set echo Y
 @$
 @$ step1.OCM
 @$ Calculating property diagrams for a High Speed Steel (HSS)
+@$ Modified to use XTDB
 @$ ==========================================================
 @$
 @&
 
 set echo
 
-r t ./steel1
+r x ./steel1.XTDB
 
 set c t=1200 p=1e5 n=1 w(c)=.009 w(cr)=.045, w(mo)=.1,w(si)=.001 w(v)=.009
 

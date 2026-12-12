@@ -85,7 +85,7 @@
         'Liquid2state      ',&
         'Volume            ',&
         'EEC               ',& !
-        'TernaryXpol       ',& ! Ternary extrapolation tag
+        '                  ',& ! 27 was TernaryXpol, removed 2026.12.09
 ! 27 above I think EBEF is not needed as a model, it is defined the parameters
         'UnarySystems      ',& ! These tags are optional for arrangeing data
         'BinarySystem      ',&
@@ -265,11 +265,6 @@
   character (len=8), dimension(neccatt), parameter :: eecatt=&
        ['Id      ','Bibref  ']
 !..................
-! TernaryXpol attributes.  
-  integer, parameter :: nterxpolatt=3
-  character (len=8), dimension(nterxpolatt), parameter :: terxpolatt=&
-       ['Phase   ','System  ','Xmode   ']
-!        12345678---12345678...12345678---12345678---12345678
 !....................
 !=========================================================
 !
@@ -483,7 +478,6 @@
      character(len=:), allocatable :: amendph
      character(len=:), allocatable :: dispar
      character(len=:), allocatable :: data
-     type(octerxpol), pointer :: terxpol
   end type ocphases
   type(ocphases), dimension(:), allocatable :: selph
 
@@ -510,22 +504,8 @@
 
   character(len=:), allocatable :: defaultbib
 
-  type octerxpol
-! ternary extrapolation linked from the phase
-! The ternaryXpol tags with selected constituents are stored in these records.
-! If the phase is already selected they are added to the texpol list
-! otherwise kept in the firstxpol list until the phase is entered
-     character(len=:), allocatable :: phase
-     character(len=:), allocatable :: sps
-     character(len=:), allocatable :: xpol
-     type(octerxpol), pointer :: next
-  end type octerxpol
   logical debug
 
-! this is the start of a linked list of ternary extrapolations
-! waiting for the phase to be selected.  Typically it contains TernaryXpol
-! what are defined inside the Phase tag itself
-  type(octerxpol), pointer :: firstxpol,lastxpol,xpol
 
 ! When first phase entered we must not enter more elements/species
     logical nomorelements

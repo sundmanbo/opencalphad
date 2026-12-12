@@ -4613,10 +4613,13 @@
 !               call add_magrec_inden(lokph,1,-3)
             elseif(addphasetypedef(jt).eq.1905) then
 ! Einstein lowt model
+! Claude 2026.12.10: per mole of atoms, as default in AMEND PHASE and XTDB
                call add_addrecord(lokph,' ',einsteincp)
+               if(gx%bmperr.eq.0) call setpermolebit(lokph,einsteincp)
             elseif(addphasetypedef(jt).eq.491) then
 ! Liquid 2-state model
                call add_addrecord(lokph,' ',TWOSTATEMODEL1)
+               if(gx%bmperr.eq.0) call setpermolebit(lokph,TWOSTATEMODEL1)
             else
 ! Assumed Xiong magnetic, the factor 0.37 (BCC) or 0.25 (FCC) needed
 !               write(*,*)'3E Entering Qing-Xiongmagnetic ',addphasetypedef(jt)

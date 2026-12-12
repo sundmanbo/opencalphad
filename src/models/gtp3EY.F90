@@ -174,6 +174,11 @@
     character phid*24,phconfig*24,phmodels*128,phstate*1
 ! check of missing tpfun and missingbib
     integer prevmisstp,prevmissbib
+! Claude 2026.12.10: number of TPfuns found at this and the previous end of
+! file, the files are reread as long as new TPfuns are found.
+! tpfunfile is TRUE if there is an AppendXTDB file for TPfuns
+    integer foundtp,prevfoundtp
+    logical tpfunfile
 ! extending an allocated variable ??
 !
 !  extending an allocatable and already allocated array (data(m))
@@ -203,7 +208,6 @@
     character ch1*1,spel*24,spname*24,stoichiometry*80,mqmqa*40,uniquac*12
     character stoisp*40,refstate*40,phname*24
     character(len=:), allocatable :: addon
-    character(len=:), allocatable :: xpoldata
 ! for disorderedpart
     character (len=:), allocatable :: sum,disph,sub
     character*2 element
@@ -212,7 +216,6 @@
     double precision mass, h298, s298
     integer ip,iq,ir,is,it,level,prevlev,lk,kk,semicolon,lph,jp
     integer missbib,unknowntp,jel,skip,rewinds
-    type(octerxpol), allocatable, target :: terxpol
 ! Claude 2026.11.28: TernaryGroups texts, applied when all data read
     type tgroups
        character(len=:), allocatable :: text
@@ -257,9 +260,16 @@
 ! array for bibliographic references, selbib, for selected parameter below
 ! allocate arrays for storing data, related to number of elements
        listphases=.true.
-       maxtdbel=nel+2; maxtdbsp=10*nel*(nel-1); maxtdbph=5*nel*(nel+1); 
-       maxpar=20*nel*(nel+1)*(nel+2)
-       maxtp=30*nel*(nel+1); maxbib=5*nel*(nel+1)*(nel+2)
+! Claude 2026.12.10: maxtdbsp was 10*nel*(nel-1) which is zero for one
+! element and OC crashed when VA was stored as species 1
+! Claude 2026.12.10: minimum values for small systems, for example a C-H-O
+! gas can have more than 120 species.  Each unused place needs little memory
+       maxtdbel=nel+2
+       maxtdbsp=max(10*nel*(nel+1),1000)
+       maxtdbph=max(5*nel*(nel+1),500)
+       maxpar=max(20*nel*(nel+1)*(nel+2),5000)
+       maxtp=max(30*nel*(nel+1),2000)
+       maxbib=max(5*nel*(nel+1)*(nel+2),1000)
        if(allocated(selel)) then
 ! deallocate all
           deallocate(selel)
@@ -295,6 +305,7 @@
     allappy=0
     modelappy=0; parappy=0; tpfunappy=0; biblioappy=0
     prevmisstp=0; missingtp=0; prevmissbib=0; missingbib=0
+    foundtp=0; prevfoundtp=0; tpfunfile=.false.
 !
     nselbib=0
 !
@@ -458,6 +469,9 @@
              do ntp=1,nseltp
                 if(seltpfun(ntp)%status.lt.0) missingtp=missingtp+1
              enddo
+! Claude 2026.12.10: foundtp increases if this file had a needed TPfun
+             prevfoundtp=foundtp
+             foundtp=nseltp-missingtp
              prevmissbib=missingbib
              missingbib=0
              do ntp=1,nselbib
@@ -510,6 +524,7 @@
                      status='old',form='formatted')
                 if(debug) write(*,*)' *** Opened ',trim(tpfunappx)
                 currentfile=tpfunappx
+                tpfunfile=.true.
 ! Now read TPfuns from appendixfile
                 cycle readall
              elseif(tpfunappy.ge.2) then
@@ -517,8 +532,10 @@
 ! we may have to rewind the TPfunappx file if there are unknown TPfuns
                 if(debug) write(*,401)nseltp,prevmisstp,missingtp
 401             format('Of ',i4,' TPfun missing changed from ',i4,' to ',i4)
-                if(missingtp.gt.0 .and. missingtp-prevmisstp.gt.0) then
-                   prevmisstp=missingtp
+! Claude 2026.12.10: reread as long as the last pass found a new TPfun.
+! A TPfun found may use other TPfuns earlier in the file.
+! Previously reread only if the number of missing TPfuns increased.
+                if(missingtp.gt.0 .and. foundtp.gt.prevfoundtp) then
                    if(debug) then
                       write(*,*)'Press return to Rewind ',trim(tpfunappx)
                       read(*,'(a)')ch1
@@ -556,6 +573,7 @@
 ! allappy=3 means only Bibitem and TPfun tags read
                       ignorEOT=.true.
                       allappy=3
+                      rewinds=rewinds+1
                       fline=0
                       unit=unit1 
                       currentfile=masterfile
@@ -589,9 +607,9 @@
                 do ntp=1,nselbib
                    if(selbib(ntp)%status.lt.0) missingbib=missingbib+1
                 enddo
-                if(missingtp.gt.0 .and. missingtp-prevmisstp.gt.0) then
-! to avoid rewind masterfile forever
-                   prevmisstp=0
+! Claude 2026.12.10: always reread the masterfile once if TPfuns missing,
+! further rereads are decided at the end of the masterfile below
+                if(missingtp.gt.0) then
                    fline=0
                    if(debug) write(*,*)'Found missing data, rewinding: ',&
                         masterfile,fline
@@ -625,12 +643,26 @@
                 enddo
                 if(rewinds.gt.0.and.missingtp.eq.0) write(*,324)trim(masterfile)
 324             format('All TPfuns found, closing ',a)
-!                if(missingtp.gt.0 .and. missingtp-prevmisstp.gt.0) then
-                if(missingtp.gt.0 .and. rewinds.lt.3) then
+! Claude 2026.12.10: The masterfile is always reread once if TPfuns are
+! missing.  After that it is reread as long as the last pass found a new
+! TPfun (previously at most 3 rereads).  If there is a TPfun file that
+! is read again first as the new TPfuns may need TPfuns from that file.
+                if(missingtp.gt.0 .and. &
+                     (rewinds.eq.0 .or. foundtp.gt.prevfoundtp)) then
+                   if(tpfunfile) then
+                      allappy=2
+                      tpfunappy=2
+                      unit=unit3
+                      fline=0
+                      open(unit,file=tpfunappx,access='sequential',&
+                           status='old',form='formatted')
+                      currentfile=tpfunappx
+                      cycle readall
+                   endif
                    allappy=3
                    fline=0
                    rewinds=rewinds+1
-                   write(*,322)missingtp-prevmisstp,trim(masterfile),rewinds
+                   write(*,322)missingtp,trim(masterfile),rewinds
 322                format('3EY Missing ',i3,' TPfuns, rewinding: ',a,i3)
 ! try reading the masterfile once again, 
 !                   write(*,*)'Rewinding masterfile C',rewinds
@@ -1085,6 +1117,12 @@
              if(attname(1:5).eq.'HighT') hight=trim(values)
              if(attname(1:6).eq.'Bibref') bibref=trim(values)
           enddo
+! Claude 2026.12.07: the MPID BMAGN (TDB files, XTDB 0.1.6) is accepted
+! and replaced by BMAG which is used in OC and written by SAVE XTDB
+          if(len(parid).gt.6) then
+             if(parid(1:6).eq.'BMAGN(' .or. parid(1:6).eq.'bmagn(') &
+                  parid='BMAG'//parid(6:)
+          endif
           semicolon=len_trim(expr)
           if(expr(semicolon:semicolon).eq.';') then
              expr(semicolon:semicolon)=' '
@@ -1174,7 +1212,6 @@
           write(*,*)'Not implemented tag  21 ModelInfo'
 !------------------------------------------
 ! All model attributes read by subroutine xtdbmodels on a separate file
-! Except the TernaryXpol
        case(22) ! Magnetism
           write(*,*)'Modelinfo magnetism  22'
           ip=1; values=' '
@@ -1210,131 +1247,8 @@
              write(*,38)trim(attname),trim(values)
           enddo
 !------------------------------------------
-       case(27) ! TernaryXpol
-! This can be inside a phase tag ??
-!          write(*,345)trim(attributes)
-345       Format('Modelinfo TernaryXpol 27: '/a)
-          ip=1; values=' '
-          lph=0; xpoldata=' '
-          do while(getatt(attributes,ip,attname,values))
-!             write(*,38)trim(attname),trim(values),ip
-!---------------------------------------------------
-             if(attname(1:5).eq.'Phase') then
-                phname=trim(values)
-                call capson(phname)
-!                write(*,*)'3EY read all phases?',nselph
-                if(nselph.gt.0) then
-!                   write(*,*)'Calling findabbrphname 3: "',phname,'"'
-                   call findabbrphname(phname,lph)
-! if TernaryXpol is inside a <Phase tag it is not found ... it should be saved
-! the phase may be entered later, check the constituents
-!                   if(lph.le.0) cycle readall
-! If inside a Phase tag the phases are not yet in selph ...
-!                   write(*,*)'Found phase "',trim(values),'" "',&
-!                        selph(lph)%phasename,'" ',lph
-! we found the phase, lph is the phase index in selph if present in selph
-!---------------------------------------------------
-                endif
-             elseif(attname(1:12).eq.'Constituents') then
-! Check the species and if they are selected
-!                write(*,*)'  Const: ',trim(values)
-                call capson(values)
-                lk=1
-                is=0
-                addon=' '
-                all3: do while(is.lt.3)
-! assuming a single space between species names
-                   ir=index(values(lk:),' ')
-                   if(ir.le.1) then
-!                      write(*,*)'Ignoring TernaryXpol at line ',ir,fline
-                      cycle readall
-                   endif
-                   spname=values(lk:lk+ir-1)
-                   lk=lk+ir
-!                   write(*,*)'Species "',trim(spname),'"',nselsp,is,lk
-                   do kk=1,nselsp
-                      spel=selsp(kk)%species
-!                      write(*,*)'"',trim(spname),'" ? "',trim(spel),'"',kk,is
-!                      write(*,*)'"',spname,'" ? "',spel,'"',kk
-                      if(trim(spel).eq.trim(spname)) then
-                         if(trim(selsp(kk)%species).eq.trim(spname)) then
-                            is=is+1
-                            addon=addon//' '//trim(spname)
-!                            write(*,*)'Found: ',addon(3:),is,lk
-                            cycle all3
-!                         else
-!                            write(*,*)'not same'
-                         endif
-                      endif
-                   enddo
-! this species it not selected, ignore the ternary extrapolation
-!                   write(*,*)'Skip TernaryXpol as species "',&
-!                        trim(spname),'" not selected',is
-                   cycle readall
-                enddo all3
-! we arrive here if all 3 constituents are selected otherwise skipped
-!---------------------------------------------------
-             elseif(attname(1:4).eq.'Xpol') then
-!                write(*,*)'Extracting Xpol: "',trim(values),'"'
-                xpoldata=trim(values)
-             else
-                write(*,*)'Unknown attribute: "',attname,'" line',fline
-             endif
-          enddo ! end of all attributes
-          if(xpoldata(1:1).eq.' ') then
-             write(*,*)'3Y TernaryXpol error, no Xpol value, "',xpoldata,&
-                  '" line',fline
-             cycle readall
-          endif
-!---------------------------------------------------
-! if we come here we can create a TernaryXpol record
-! save it at the phase if lph is nonzero
-          if(ternaryxwarning) then
-             write(*,*)'Warning: no check on conflicting ternaryXpol tags'
-             ternaryxwarning=.false.
-          endif
-          if(lph.gt.0) then
-! we can directly add it to a selected phase
-!             write(*,*)'3EY add TernaryXpol record to selected phase',lph
-             if(associated(selph(lph)%terxpol)) then
-                xpol=>selph(lph)%terxpol
-                allocate(selph(lph)%terxpol)
-                selph(lph)%terxpol%next=>xpol
-                xpol=>selph(lph)%terxpol
-             else
-                allocate(selph(lph)%terxpol)
-                nullify(selph(lph)%terxpol%next)
-                xpol=>selph(lph)%terxpol
-             endif
-! no need to save the phase name, the data is linked from the phase
-             xpol%phase=phname
-             xpol%sps=addon(3:)
-             xpol%xpol=xpoldata
-          elseif(allocated(phrec)) then
-! the phase is not (yet) selected (maybe the xpol tag is inside the phase tag)
-             if(.not.associated(firstxpol)) then
-! this is the first TernaryXpol without a selected phase
-                allocate(firstxpol)
-                nullify(firstxpol%next)
-                xpol=>firstxpol
-             else
-! add the new Xpol record first
-                allocate(xpol)
-                xpol%next=>firstxpol
-                firstxpol=>xpol
-             endif
-! enter data in xpol, we must use the phase name from current phase tag
-             xpol%phase=trim(phrec%id)
-!             write(*,*)'TernaryXpol inside phasetag: "',&
-!                  xpol%phase,'" "',addon(3:),'" "',xpoldata,'"'
-             xpol%sps=addon(3:)
-             xpol%xpol=xpoldata
-          else
-             write(*,*)'TernaryXpol for ',trim(phname),' ignored, line',fline
-             cycle readall
-          endif
-! if we arrive here the constituents are OK but we may not have a phase (lph=0)
-!          write(*,*)'3EY TernaryXpol "',xpol%phase,'" ',lph
+! Claude 2026.12.09: tag 27 TernaryXpol removed (use TernaryGroups),
+! a TernaryXpol tag in a file is now ignored as an unknown tag
 !------------------------------------------
        case(28) ! UnarySystem has no interest for the software
           write(*,*)'Found UnarySystems 28'
@@ -1356,33 +1270,6 @@
 990 continue
 !    write(*,*)'At label 990'
     if(.not. ignorEOT) then
-! There can be TernaryXpol records not linked to a phase
-       xpol=>firstxpol
-!       nullify(lastxpol)
-       fixpol: do while(associated(xpol))
-! Either xpol will be linked to a selph(lph)%terxpol or igored
-!          write(*,*)'3EY There is an unlinked TernaryXpol for: ',xpol%phase
-!          write(*,*)'Calling findabbrphname 2: "',xpol%phase,'"'
-          call findabbrphname(xpol%phase,lph)
-          if(lph.le.0) then
-             write(*,*)'Ignore TernaryXpol as ',xpol%phase,' not selected'
-             if(.not.associated(lastxpol)) then
-                xpol=>xpol%next
-             endif
-          else
-! link the ternaryxpol to the phase
-             write(*,*)'TernaryXpol included in phase ',&
-                  trim(selph(lph)%phasename)
-             lastxpol=>xpol%next
-             if(associated(selph(lph)%terxpol)) then
-                xpol%next=>selph(lph)%terxpol
-             else
-                nullify(xpol%next)
-             endif
-             selph(lph)%terxpol=>xpol
-             xpol=>lastxpol
-          endif
-       enddo fixpol
 !       if(debug) then
 !          write(*,*)'3Y End of file',unit
        write(*,993)nselel,nselsp,nselph,nselpar,nseltp,nselbib
@@ -1402,6 +1289,15 @@
     if(debug .or. missingtp.gt.0 .or. missingbib.gt.0) then
        write(*,*)'Number of TPfuns and missing ones:',nseltp,missingtp
        write(*,*)'Number of bibref and missing ones:',nselbib,missingbib
+    endif
+! Claude 2026.12.10: name the missing TPfuns, they are zero in calculations
+    if(missingtp.gt.0) then
+       write(kou,994)
+994    format('3EY *** Warning, these TPfuns are not found, set to zero:')
+       do ntp=1,nseltp
+          if(seltpfun(ntp)%status.lt.0) &
+               write(kou,'(5x,a)')trim(seltpfun(ntp)%tpfunname)
+       enddo
     endif
 !
 999 continue
@@ -1447,7 +1343,6 @@
 !\end{verbatim}
     character line*128, charge*24, spline*24,ch1*1
     integer jj,kk,ip,lk,nn
-    type(octerxpol), pointer :: terxpol
 !    
 !    if(missingtp.gt.0) then
 !       write(*,491)missingtp,missingbib
@@ -1507,14 +1402,6 @@
 76     format('   AmendPhase: ',a)
        if(allocated(selph(ip)%dispar)) &
             write(*,'("   DisPart ",a)')selph(ip)%dispar
-       terxpol=>selph(ip)%terxpol
-!       if(.not.associated(terxpol)) write(*,*)'No ternary methods'
-       do while(associated(terxpol))
-          write(*,78)trim(selph(ip)%phasename),terxpol%sps,terxpol%xpol
-78        format('   TernaryXpol Phase="',a,&
-               '" Constituents="',a,'" Xpol="',a,'"')
-          terxpol=>terxpol%next
-       enddo
     enddo
 !
 ! list all parameters selected ---------------------------------------
@@ -1685,7 +1572,12 @@
              elseif(allappy.gt.1) then
 ! we are rewinding file loocking only for <TPfun and </TPfun>
 !                write(*,*)'Ignore all endoftags except TPfun'
-                if(line(ip:ip+7).ne.'</TPfun>') then
+                if(line(ip:ip+10).eq.'</Appendix>') then
+! Claude 2026.12.10: end of an AppendXTDB file (TPfuns) when only TPfuns are
+! read.  Without this the file was read to its physical end and xtdbread
+! stopped, so the TPfun file was never reread.
+                   matt=-1
+                elseif(line(ip:ip+7).ne.'</TPfun>') then
                    cycle readtag
                 endif
              elseif(allappy.le.1) then
@@ -1709,6 +1601,9 @@
              if(line(ip:ip+7).eq.'<Bibitem') then
                 tagname='Bibitem'
                 attributes=trim(line(ip+8:))
+! Claude 2026.12.10: remove the final "/>", getatt gave error 4607 for it
+                jp=index(attributes,'/>')
+                if(jp.gt.0) attributes=attributes(1:jp-1)
 !                attpos=len_trim(attributes)
                 matt=0
 ! no nested tags
@@ -2154,12 +2049,6 @@
 !                write(*,38)trim(attname),trim(values)
              enddo
 !            write(*,*)'  The permutations Id is in AppendPhase Model attribute'
-          elseif(tagname(1:lt).eq.'TernaryXpol ') then
-             ip=1; values=' '
-             do while(getatt(attributes,ip,attname,values))
-!                write(*,38)trim(attname),trim(values)
-             enddo
-!             write(*,*)'  TernaryXpol tags are specified for each ternary'
           elseif(tagname(1:lt).eq.'EBEF ') then
 !             write(*,*)'  EBEF is indicated by the parameters of the phase'
              continue
@@ -2306,6 +2195,12 @@
           enddo
 ! this symbol is missing
 !          write(*,*)' >>> addmissingtp tpfun: ',trim(symbol)
+          ! Claude 2026.12.10: stop reading with an error instead of a crash
+          if(nseltp.ge.maxtp) then
+             write(*,'(a,i6,a)')'3EY *** Error, more than ',maxtp,&
+                  ' TPfuns for the selected elements, reading stopped'
+             xtdberr=4770; return
+          endif
           nseltp=nseltp+1
 !          write(*,60)trim(origin),trim(symbol),nseltp
 60        format(' >>> TPfun used by "',a,'" added "',a,'" ',i4)
@@ -2414,7 +2309,8 @@
     do ntp=1,nseltp
 !       write(*,*)'3EY in xtdbentertpfun: ',&
 !            tpfun(1:lentp),' ? ',seltpfun(ntp)%tpfunname(1:lentp),' ',ntp
-       if(tpfun.eq.seltpfun(ntp)%tpfunname(1:lentp)) then
+! Claude 2026.12.10: whole name compared, F1 must not match F10
+       if(tpfun(1:lentp).eq.trim(seltpfun(ntp)%tpfunname)) then
           if(seltpfun(ntp)%status.eq.-1) then
              add=.true.
              seltpfun(ntp)%status=1
@@ -2511,6 +2407,12 @@
 10  format('Selected element; ',i2,2x,a)
 ! elements are also entered as species, except /-
     if(spel.ne.'/-') then
+       ! Claude 2026.12.10: stop reading with an error instead of a crash
+       if(nselsp.ge.maxtdbsp) then
+          write(*,'(a,i6,a)')'3EY *** Error, more than ',maxtdbsp,&
+               ' species for the selected elements, reading stopped'
+          xtdberr=4770; return
+       endif
        nselsp=nselsp+1
        selsp(nselsp)%species=spel
        selsp(nselsp)%data=spel
@@ -2591,6 +2493,12 @@
        call enter_species(spname, nel, el, coef)
        if(gx%bmperr.ne.0) goto 1000
 ! enter the species in temporary here
+       ! Claude 2026.12.10: stop reading with an error instead of a crash
+       if(nselsp.ge.maxtdbsp) then
+          write(*,'(a,i6,a)')'3EY *** Error, more than ',maxtdbsp,&
+               ' species for the selected elements, reading stopped'
+          xtdberr=4770; return
+       endif
        nselsp=nselsp+1
        selsp(nselsp)%species=spname
 !       write(*,*)'3EY New species "',trim(selsp(nselsp)%species),'" ',nselsp
@@ -2639,6 +2547,12 @@
        endif
 !       write(*,*)'3EY spname modified? ',spname,nselsp
 ! modify the name
+       ! Claude 2026.12.10: stop reading with an error instead of a crash
+       if(nselsp.ge.maxtdbsp) then
+          write(*,'(a,i6,a)')'3EY *** Error, more than ',maxtdbsp,&
+               ' species for the selected elements, reading stopped'
+          xtdberr=4770; return
+       endif
        nselsp=nselsp+1
        selsp(nselsp)%species=spname
 !       if(eolch(longline,ip)) then
@@ -2949,6 +2863,12 @@
 7   format(/' in OCenterphase: ',a,'" ',i3/20(' "',a,'"'))
 ! we must check if the phase can exist, i.e. is there at least one
 ! entered species in each sublattice
+    ! Claude 2026.12.10: stop reading with an error instead of a crash
+    if(nselph.ge.maxtdbph) then
+       write(*,'(a,i6,a)')'3EY *** Error, more than ',maxtdbph,&
+            ' phases for the selected elements, reading stopped'
+       xtdberr=4770; return
+    endif
     nselph=nselph+1
 ! maybe not needed?
 !    allocate(cc(10))
@@ -2957,8 +2877,6 @@
 !    write(*,*)'Success assigning ccxx'
     selph(nselph)%nsublat=ms
     selph(nselph)%mult=phrec%mult
-! not any ternary extrapolation methods yet
-    nullify(selph(nselph)%terxpol)
     sublatt: do ns=1,ms
 ! loop for all constituent in the phase in the database
        giveup=.false.
@@ -3042,23 +2960,6 @@
        write(*,*)'3EY error entering phase ',trim(phrec%id),gx%bmperr
        gx%bmperr=0
     endif
-! this is not needed, at the end the records in firstxpol will be searched
-!    xpol=>firstxpol
-!    nullify(lastxpol)
-! look for any ternary extrapolations for this selph(nselph)
-!    if(associated(xpol)) then
-!       write(*,*)'3EY xpol: "',xpol%phase,'" and "',selph(nselph)%phasename.'"'
-!       if(xpol%phase.eq.selph(nselph)%phasename) then
-!          write(*,*)'3EY adding ternary method',xpol
-!          if(xpol.eq.firstxpol) then
-!             firstxpol=>xpol%next
-!          else
-!             xpol2=>xpol
-!          xpol2%next=>selph(nselph)%terxpol
-!          selph(nselph)%terxpol=>xpol2
-!       endif
-!       xpol=xpol%next
-!    endif
 1000 continue
 !    write(*,*)'Press return to continue'
 !    read(*,'(a)')ch1
@@ -3161,10 +3062,15 @@
              more(1:1)='N'
           endif
           call add_addrecord(lokph,more,xiongmagnetic)
+! Claude 2026.12.10: the Einstein and liquid two-state contributions are
+! per mole of atoms, as the default answer in AMEND PHASE.  Without the
+! ADDPERMOL bit they were calculated per formula unit, wrong for Al4C3.
        case('GEIN')
           call add_addrecord(lokph,' ',einsteincp)
+          if(gx%bmperr.eq.0) call setpermolebit(lokph,einsteincp)
        case('LIQ2STATE')
           call add_addrecord(lokph,' ',twostatemodel1)
+          if(gx%bmperr.eq.0) call setpermolebit(lokph,twostatemodel1)
        case('FCC4PERM','BCC4PERM')
 ! already handled by phtype
           continue

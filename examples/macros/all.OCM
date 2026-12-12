@@ -39,6 +39,7 @@ mac ./save
 @$ Diagrams for phase fractions, compositions, heat content of a HSS
 @$ *********************************************************
 
+@$ Now reading an XTDB file
 mac ./step1
 
 @&& *********************************************************
@@ -198,7 +199,7 @@ mac ./map14
 mac ./map15
 
 @&& *********************************************************
-@$ The isopleth C-13wCr-Fe with a 4 phase invariant equilinrium
+@$ The isopleth C-13wCr-Fe with a 4 phase invariant equilibrium
 @$ *********************************************************
 
 mac ./map16
@@ -232,13 +233,16 @@ mac ./map20
 @$ Third test of the MQMQA model with asymmetries using STEP
 @$ *********************************************************
 
-mac ./MQMQA-KLiNa-variants
+@$ mac ./MQMQA-KLiNa-variants using TDB file
+mac ./MQMQA-KLiNa-XTDB
 
 @&& *********************************************************
-@$ A final test of the MQMQA model with multivalent elements
+@$ Final tests of the MQMQA model with multivalent elements
 @$ *********************************************************
 
+@$ EXCLUDED as database restricted
 @$ mac ./KNaU-MQMQA
+@$ mac ./claude_six_NCL
 
 @$ && *********************************************************
 @$ Testing the CEF SRO calculations
@@ -253,7 +257,7 @@ mac ./sro-cef.OCM
 mac ./AlC-diagrams
 
 @&& *********************************************************
-@$ Testing the UNIQUAC model   Removed as it conflicts with the new MQMQA model
+@$ Testing the UNIQUAC model   Removed as it conflicts with MQMQA model
 @$ *********************************************************
 
 @$ mac ./uniquac

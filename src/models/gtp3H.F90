@@ -3922,7 +3922,6 @@
    if(lcs.gt.0) then
       tkmode(lcs:)=' '
    endif
-!   write(*,*)'3H TernaryXpol tkmode "',tkmode,'"'
 !   write(*,77)trim(phlista(lokph)%name),trim(species(1)),trim(species(2)),&
 !        trim(species(3)),tkmode
 77 format('3H call add_ternary: ',a,1x,a,1x,a,1x,a,1x,a)
