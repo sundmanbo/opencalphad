@@ -3619,17 +3619,17 @@
          else
 ! nint is parameter interaction level, mint is ?
 ! Problems here when entering 24 reciprocal parameter for SRO in FCC
-            if(mint.eq.nint) then
-! error when storing permutations because newint=0 below.  Moved it to the end
-! but that gave error L(liq,C,Cr,V) was stored as L(Liq,C,Cr,Fe,V)
-! Add a check on mint, if mint=nint one cannot store it as higher
-               newint=0
-            endif
+! Claude 2026.12.17: newint=1 means the new record is linked from %highlink
+! of lastint.  Here we pass a record with another constituent and lastint is
+! set to that below, thus newint must always be 0, not only when mint=nint.
+! Otherwise L(liq,Cr,Fe,Mo,N) was stored as L(liq,Cr,Fe,V,Mo,N)
+            newint=0
 ! we must store interactions in sublattice order and in order of constituent
 ! in jord(2,mint) otherwise we will never be able to find a permutation. 
             if(intrec%sublattice(1).gt.jord(1,mint)) then
-               write(*,*)'3B insering interaction before existing',&
-                    associated(linktohigh)
+! Claude 2026.12.17: this is not an error.  Example: L(fcc,Al:C,Va) is stored
+! and we enter L(fcc,Al,Mn:C,Va).  Mn is in sublattice 1 and its record must
+! be inserted before that of Va in sublattice 2.  That is done after label 310
                exit findint
             endif
             nullify(linktohigh)

@@ -88,7 +88,7 @@ Y
 plot
 n(na)
 y(ms,*)
-text 0.1 0.7 1 0 K-Li-Na system with K1Li0= -25000 and no asymmetries
+text 0.1 0.7 1 0 Calculated using an XTDB database file
 append ./Y_KLi-Na_K1Li0-50000_Kohl.csv
 
 

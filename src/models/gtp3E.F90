@@ -4693,7 +4693,13 @@
 !         write(*,*)'3E ,,2: ',trim(longline),ip,kp
       else
          cbug=index(funname,')')
-         if(cbug.lt.kp) then
+         if(cbug.gt.0 .and. kp.gt.cbug+1) then
+! Claude 2026.12.17: no space after ")".  This happens when the line ends
+! with the ")" and the low T limit is on the next line, as trailing spaces
+! are lost when joining lines.  The low T limit was then skipped
+            kp=cbug+1
+            nextc=ip+cbug
+         elseif(cbug.lt.kp) then
             nextc=ip+kp
          else
 ! We have spaces inside constituent arrays !!!
